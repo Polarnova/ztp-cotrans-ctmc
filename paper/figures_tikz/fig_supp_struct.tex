@@ -1,0 +1,273 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{nature_style.tex}
+
+% Fast low-memory pure-PGF TSV streaming macros for Fig. 4a square matrix and Fig. 4b Bézier arcs
+\newread\tsvstream
+\def\parmacro{\par}
+
+% Map residue k in {10..98} to 0.68 mm cell origin inside (11.0 mm, -77.52 mm)
+\def\DrawContactCoral#1 #2\relax{%
+  \fill[NatCoral] ({11.0 + 0.68*(#1 - 10)}, {-77.52 + 0.68*(#2 - 10)})
+    rectangle ({11.0 + 0.68*(#1 - 9)}, {-77.52 + 0.68*(#2 - 9)});%
+}
+\def\DrawContactPeach#1 #2\relax{%
+  \fill[NatCoralMed!85] ({11.0 + 0.68*(#1 - 10)}, {-77.52 + 0.68*(#2 - 10)})
+    rectangle ({11.0 + 0.68*(#1 - 9)}, {-77.52 + 0.68*(#2 - 9)});%
+}
+\def\DrawSalienceCell#1 #2 #3\relax{%
+  \pgfmathtruncatemacro{\salpct}{min(100, max(10, round(10 + 90*(#3))))}%
+  \fill[NatNavy!\salpct] ({11.0 + 0.68*(#1 - 10)}, {-77.52 + 0.68*(#2 - 10)})
+    rectangle ({11.0 + 0.68*(#1 - 9)}, {-77.52 + 0.68*(#2 - 9)});%
+}
+
+% Stream active Top-B arc row: y_idx prefix i j weight is_term
+\def\DrawActiveArc#1 #2 #3 #4 #5 #6\relax{%
+  \pgfmathsetmacro{\xi}{84.5 + 0.39*(#3 - 1)}%
+  \pgfmathsetmacro{\xj}{84.5 + 0.39*(#4 - 1)}%
+  \pgfmathsetmacro{\yb}{-77.5 + 8.8*(#1)}%
+  \pgfmathsetmacro{\hh}{1.25 + 0.054*(#4 - #3)}%
+  \pgfmathsetmacro{\ctrl}{\yb + 1.3333*\hh}%
+  \pgfmathsetmacro{\lw}{0.38 + 1.15*(#5)}%
+  \ifnum#6=1
+    \draw[NatTeal, line width=\lw pt, line cap=round] (\xi, \yb) .. controls (\xi, \ctrl) and (\xj, \ctrl) .. (\xj, \yb);%
+  \else
+    \draw[NatBlue!85, line width=\lw pt, line cap=round] (\xi, \yb) .. controls (\xi, \ctrl) and (\xj, \ctrl) .. (\xj, \yb);%
+  \fi
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+
+% Pure white 190 x 156 mm canvas
+\path[use as bounding box] (0, 0) rectangle (190, -156);
+\fill[white] (0, 0) rectangle (190, -156);
+
+% ==============================================================================
+% PANEL a: Square PDB 9BZC contact vs zero-label PrefixCTMC salience map (x = 1..73 mm)
+% ==============================================================================
+\panellabel{1.0, -4.2}{a}{PDB 9BZC contacts vs.\ pair weights}
+
+% Compact exterior legend above square matrix (y = -11.2 mm)
+\fill[NatCoral] (11.0, -12.3) rectangle (13.2, -10.1);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.6}{7.8}\selectfont, text=NatDark] at (13.9, -11.2) {$<3.5\,$\AA};
+\fill[NatCoralMed!85] (26.2, -12.3) rectangle (28.4, -10.1);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.6}{7.8}\selectfont, text=NatDark] at (29.1, -11.2) {$<5.0\,$\AA};
+
+% 6-step mini salience colorbar
+\foreach \cs/\cp in {0/15, 1/32, 2/49, 3/66, 4/83, 5/100} {
+  \fill[NatNavy!\cp] ({42.5 + \cs*2.1}, -12.3) rectangle ({44.6 + \cs*2.1}, -10.1);
+}
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.6}{7.8}\selectfont, text=NatNavy] at (55.5, -11.2) {Pair weight};
+
+% Unresolved crystal positions 78-79 subtle grey cross-bands inside 89x89 lattice
+\fill[NatSoftFill] ({11.0 + 0.68*(78 - 10)}, -77.52) rectangle ({11.0 + 0.68*(80 - 10)}, -17.0);
+\fill[NatSoftFill] (11.0, {-77.52 + 0.68*(78 - 10)}) rectangle (71.52, {-77.52 + 0.68*(80 - 10)});
+
+% Stream lower-right PrefixCTMC salience cells
+{\endlinechar=-1
+\openin\tsvstream=data/fig4a_pair_weights.tsv
+\read\tsvstream to \tsvline
+\loop\unless\ifeof\tsvstream
+  \read\tsvstream to \tsvline
+  \ifx\tsvline\parmacro\else\ifx\tsvline\empty\else
+    \expandafter\DrawSalienceCell\tsvline\relax
+  \fi\fi
+\repeat
+\closein\tsvstream}
+
+% Stream upper-left PDB 9BZC 3.5-5.0 A contacts
+{\endlinechar=-1
+\openin\tsvstream=data/fig4a_9bzc_35to50.tsv
+\read\tsvstream to \tsvline
+\loop\unless\ifeof\tsvstream
+  \read\tsvstream to \tsvline
+  \ifx\tsvline\parmacro\else\ifx\tsvline\empty\else
+    \expandafter\DrawContactPeach\tsvline\relax
+  \fi\fi
+\repeat
+\closein\tsvstream}
+
+% Stream upper-left PDB 9BZC <3.5 A contacts
+{\endlinechar=-1
+\openin\tsvstream=data/fig4a_9bzc_lt35.tsv
+\read\tsvstream to \tsvline
+\loop\unless\ifeof\tsvstream
+  \read\tsvstream to \tsvline
+  \ifx\tsvline\parmacro\else\ifx\tsvline\empty\else
+    \expandafter\DrawContactCoral\tsvline\relax
+  \fi\fi
+\repeat
+\closein\tsvstream}
+
+% Diagonal separator and highlighted tertiary clamp / P3 pseudoknot rings (A24-U92, G27-C89, A43-A88, A46-G87)
+\draw[NatRule, line width=0.55pt] (11.0, -77.52) -- (71.52, -17.0);
+\foreach \hx/\hy in {92/24, 89/27, 88/43, 87/46} {
+  \draw[NatCoral, line width=0.65pt] ({11.0 + 0.68*(\hx - 9.5)}, {-77.52 + 0.68*(\hy - 9.5)}) circle (1.05mm);
+}
+
+% Crisp square border & ticks for 10..98 nt
+\draw[NatDark, line width=0.6pt] (11.0, -77.52) rectangle (71.52, -17.0);
+\foreach \tk in {10, 30, 50, 70, 95} {
+  \pgfmathsetmacro{\tx}{11.0 + 0.68*(\tk - 9.5)}
+  \pgfmathsetmacro{\ty}{-77.52 + 0.68*(\tk - 9.5)}
+  \draw[NatDark, line width=0.5pt] (\tx, -77.52) -- (\tx, -78.42);
+  \node[anchor=north, font=\sffamily\fontsize{6.9}{8.0}\selectfont, text=NatDark] at (\tx, -78.65) {\tk};
+  \draw[NatDark, line width=0.5pt] (11.0, \ty) -- (10.1, \ty);
+  \node[anchor=east, font=\sffamily\fontsize{6.9}{8.0}\selectfont, text=NatDark] at (9.8, \ty) {\tk};
+}
+\node[font=\sffamily\fontsize{7.5}{8.8}\selectfont, text=NatDark] at (41.26, -85.6) {RNA position (nt)};
+\node[rotate=90, font=\sffamily\fontsize{7.5}{8.8}\selectfont, text=NatDark] at (3.2, -47.26) {RNA position (nt)};
+
+% ==============================================================================
+% PANEL b: Active nascent Top-B gate migration + Mutability-stratified AUROC
+% ==============================================================================
+\panellabel{76.0, -4.2}{b}{Selected top-$J$ pairs and stratified $<3.5\,$\AA\ AUROC}
+
+% --- Left b1: 7-prefix stacked active RNA arc tracks (x = 76 .. 139 mm) ---
+% Compact key at y = -11.2 mm
+\fill[NatSoftFill, draw=NatRule, line width=0.4pt] (83.5, -12.3) rectangle (86.2, -10.1);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.5}{7.6}\selectfont, text=NatMuted] at (86.8, -11.2) {9BZC};
+\draw[NatTeal, line width=1.6pt] (97.5, -11.2) -- (100.8, -11.2);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.5}{7.6}\selectfont, text=NatTeal] at (101.4, -11.2) {P3 ($86\text{--}93$)};
+\draw[NatCoral, line width=1.2pt] (119.5, -12.3) -- (119.5, -10.1);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.5}{7.6}\selectfont, text=NatCoral] at (120.5, -11.2) {$\mathrm{U113/C116}$};
+
+% Shaded PDB 9BZC span (nt 10..98) across all 7 prefix tracks
+\fill[NatSoftFill] ({84.5 + 0.39*(10 - 1)}, -78.2) rectangle ({84.5 + 0.39*(98 - 1)}, -16.8);
+
+% Prefix backbones and labels
+\foreach \yi/\ellp/\lbl in {6/20/$20$, 5/40/$40$, 4/60/$60$, 3/80/$80$, 2/100/$100$, 1/120/$120$, 0/134/$\mathbf{134}$} {
+  \pgfmathsetmacro{\yb}{-77.5 + 8.8*\yi}
+  \pgfmathsetmacro{\xend}{84.5 + 0.39*(\ellp - 1)}
+  \node[anchor=east, inner sep=0pt, font=\sffamily\fontsize{6.9}{8.0}\selectfont, text=NatDark] at (83.0, \yb) {\lbl};
+  \draw[NatSilver, line width=0.85pt, line cap=round] (84.5, \yb) -- (\xend, \yb);
+  \ifnum\ellp>92
+    \draw[NatTeal, line width=1.65pt, line cap=round] ({84.5 + 0.39*85}, \yb) -- ({84.5 + 0.39*92}, \yb);
+  \fi
+  \ifnum\ellp>116
+    \draw[NatCoral, line width=1.1pt] ({84.5 + 0.39*112}, {\yb - 0.95}) -- ({84.5 + 0.39*112}, {\yb + 0.95});
+    \draw[NatCoral, line width=1.1pt] ({84.5 + 0.39*115}, {\yb - 0.95}) -- ({84.5 + 0.39*115}, {\yb + 0.95});
+  \fi
+}
+
+% Stream all active Top-B arcs (weight >= 0.02)
+{\endlinechar=-1
+\openin\tsvstream=data/fig4b_active_arcs.tsv
+\read\tsvstream to \tsvline
+\loop\unless\ifeof\tsvstream
+  \read\tsvstream to \tsvline
+  \ifx\tsvline\parmacro\else\ifx\tsvline\empty\else
+    \expandafter\DrawActiveArc\tsvline\relax
+  \fi\fi
+\repeat
+\closein\tsvstream}
+
+% Bottom nascent position axis
+\draw[NatDark, line width=0.55pt] (84.5, -77.5) -- ({84.5 + 0.39*133}, -77.5);
+\foreach \ptk in {1, 45, 90, 134} {
+  \pgfmathsetmacro{\px}{84.5 + 0.39*(\ptk - 1)}
+  \draw[NatDark, line width=0.5pt] (\px, -77.5) -- (\px, -78.4);
+  \node[anchor=north, font=\sffamily\fontsize{6.9}{8.0}\selectfont, text=NatDark] at (\px, -78.65) {\ptk};
+}
+\node[font=\sffamily\fontsize{7.5}{8.8}\selectfont, text=NatDark] at (110.4, -85.6) {Nascent transcript position (nt)};
+
+% --- Right b2: Mutability-stratified <3.5 A AUROC paired bars (x = 144 .. 189 mm) ---
+\fill[NatSilver!85] (144.5, -12.3) rectangle (147.0, -10.1);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.5}{7.7}\selectfont, text=NatMuted] at (147.6, -11.2) {Fixed $\|P_{ij}^{(G)}\|_2$};
+\fill[NatNavy] (167.5, -12.3) rectangle (170.0, -10.1);
+\node[anchor=west, inner sep=0pt, font=\sffamily\bfseries\fontsize{6.5}{7.7}\selectfont, text=NatNavy] at (170.6, -11.2) {Prefix CTMC};
+
+% Helper for paired AUROC stratum: \aurocgrp{y_head}{heading}{frz}{frz_str}{kin}{kin_str}
+\newcommand{\aurocgrp}[6]{%
+  \node[anchor=west, inner sep=0pt, font=\sffamily\bfseries\fontsize{6.8}{8.0}\selectfont, text=NatDark] at (146.2, {#1}) {#2};
+  \draw[NatCoral!75, densely dashed, line width=0.55pt] ({144.5 + 15.5}, {#1 - 2.3}) -- ({144.5 + 15.5}, {#1 - 10.6});
+  \fill[NatSilver!85, rounded corners=0.5pt] (144.5, {#1 - 5.6}) rectangle ({144.5 + 31.0*(#3)}, {#1 - 3.0});
+  \node[anchor=east, inner sep=0pt, font=\sffamily\fontsize{6.9}{8.0}\selectfont, text=NatMuted] at (188.5, {#1 - 4.3}) {#4};
+  \fill[NatNavy, rounded corners=0.5pt] (144.5, {#1 - 9.8}) rectangle ({144.5 + 31.0*(#5)}, {#1 - 7.2});
+  \node[anchor=east, inner sep=0pt, font=\sffamily\bfseries\fontsize{6.9}{8.0}\selectfont, text=NatNavy] at (188.5, {#1 - 8.5}) {#6};
+}
+
+\aurocgrp{-18.0}{All resolved ($2{,}871$)}{0.4353}{0.435}{0.6638}{0.664}
+\aurocgrp{-33.2}{$0$ varied sites ($2{,}068$)}{0.4084}{0.408}{0.6603}{0.660}
+\aurocgrp{-48.4}{$\ge 1$ varied site ($803$)}{0.4693}{0.469}{0.6671}{0.667}
+\aurocgrp{-63.6}{Excl.\ $43, 44, 46$ ($2{,}679$)}{0.4371}{0.437}{0.6828}{0.683}
+
+\draw[NatDark, line width=0.55pt] (144.5, -16.8) -- (144.5, -77.5) -- (175.5, -77.5);
+\foreach \atk/\albl in {0/0, 0.5/0.5, 1/1.0} {
+  \pgfmathsetmacro{\ax}{144.5 + 31.0*\atk}
+  \draw[NatDark, line width=0.5pt] (\ax, -77.5) -- (\ax, -78.4);
+  \node[anchor=north, font=\sffamily\fontsize{6.9}{8.0}\selectfont, text=NatDark] at (\ax, -78.65) {\albl};
+}
+\node[font=\sffamily\fontsize{7.5}{8.8}\selectfont, text=NatDark] at (160.0, -85.6) {$<3.5\,$\AA\ AUROC};
+
+\draw[NatRule, line width=0.5pt] (1.0, -89.8) -- (189.0, -89.8);
+
+% ==============================================================================
+% PANEL c: Dual-axis Strobel 2019 cotranscriptional SHAPE-Seq + Model divergence
+% ==============================================================================
+\panellabel{1.0, -94.6}{c}{Cotranscriptional SHAPE-Seq reactivity change vs.\ model state-occupancy $L_1$ distance}
+
+% Dedicated exterior single-row legend at y = -99.8 mm (completely clear of rising 120-134 nt curves!)
+\draw[NatTeal, line width=1.15pt] (14.0, -99.8) -- (19.5, -99.8);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.9}{8.1}\selectfont, text=NatTeal]
+  at (20.4, -99.8) {Cotrans.\ SHAPE $|\Delta R_{\mathrm{SHAPE}}|$ ($0.331$)};
+
+\draw[NatSlate, densely dashed, line width=1.1pt] (77.5, -99.8) -- (83.0, -99.8);
+\fill[NatCoralMed] (84.6, -99.8) circle (0.75mm);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.9}{8.1}\selectfont, text=NatDark]
+  at (86.3, -99.8) {Equil.\ WT ($0.215$) / PK4 ($0.294$)};
+
+\draw[NatNavy, line width=1.25pt] (136.0, -99.8) -- (141.8, -99.8);
+\fill[NatNavy] (138.9, -99.8) circle (0.8mm);
+\node[anchor=west, inner sep=0pt, font=\sffamily\bfseries\fontsize{6.9}{8.1}\selectfont, text=NatNavy]
+  at (142.8, -99.8) {Model $\|p_g(1\,\mathrm{mM}) - p_g(0)\|_1$};
+
+% Left axis: Measured Strobel 2019 |Delta rho|
+\begin{axis}[
+  paperaxis,
+  at={(16.0mm,-144.6mm)},
+  width=157.0mm,
+  height=39.5mm,
+  xmin=16, xmax=138,
+  ymin=-0.02, ymax=0.44,
+  xtick={20, 40, 60, 80, 100, 120, 134},
+  ytick={0, 0.1, 0.2, 0.3, 0.4},
+  unbounded coords=jump,
+  ylabel style={text=NatTeal},
+  yticklabel style={text=NatTeal},
+  xlabel={Nascent transcript length $\ell$ (nt)},
+  ylabel={SHAPE $|\Delta R_{\mathrm{SHAPE}}|$}
+]
+  \addplot[NatTeal, line width=1.05pt] table[x=ell, y=delta_rho] {data/fig4c_strobel_wt.tsv};
+
+  % Terminal window (125-130 nt) equilibrium-refolded WT mean (0.215) & PK4 mutant mean (0.294)
+  \draw[NatSlate, densely dashed, line width=1.2pt] (axis cs:125, 0.215) -- (axis cs:130, 0.215);
+  \addplot[only marks, mark=*, mark size=2.1pt, mark options={fill=NatCoralMed, draw=NatCoral}]
+    coordinates {(127.5, 0.294)};
+\end{axis}
+
+% Right axis: Model state-occupancy L1 divergence (identical data rectangle!)
+\begin{axis}[
+  paperaxis,
+  at={(16.0mm,-144.6mm)},
+  width=157.0mm,
+  height=39.5mm,
+  xmin=16, xmax=138,
+  ymin=-0.08, ymax=1.80,
+  axis x line=none,
+  axis y line*=right,
+  xtick=\empty,
+  ytick={0, 0.4, 0.8, 1.2, 1.6},
+  axis line style={draw=NatNavy, line width=0.6pt},
+  tick style={draw=NatNavy, line width=0.55pt},
+  ylabel style={text=NatNavy},
+  yticklabel style={text=NatNavy},
+  axis background/.style={fill=none},
+  ylabel={$\|p_g(1\,\mathrm{mM}) - p_g(0)\|_1$}
+]
+  \addplot[NatNavy, line width=1.35pt, mark=*, mark size=1.8pt, mark options={fill=NatNavy, draw=NatNavy}]
+    table[x=ell, y=l1_div] {data/fig4c_model_div.tsv};
+\end{axis}
+
+\end{tikzpicture}
+\end{document}

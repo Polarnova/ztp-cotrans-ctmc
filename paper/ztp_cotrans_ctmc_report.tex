@@ -1,0 +1,262 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,microtype,booktabs,array,graphicx,xspace,xcolor,titlesec}
+\usepackage{amsmath,mathtools}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,citecolor=TealBlue,urlcolor=NavyBlue]{hyperref}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=4pt]{caption}
+
+\definecolor{NavyBlue}{HTML}{2B5B84}
+\definecolor{TealBlue}{HTML}{1D7874}
+\definecolor{CoralRed}{HTML}{B83B2A}
+
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\pp}{\,\textup{pp}\xspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\titlespacing*{\section}{0pt}{6.5pt plus 2pt minus 1pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4.5pt plus 1.5pt minus 1pt}{1.5pt}
+
+\hypersetup{
+  pdftitle={Modeling Cotranscriptional Riboswitch Regulation from Sequence Using Pretrained RNA Representations and Continuous-Time Markov Kinetics},
+  pdfauthor={Asher Yan}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\bibsep}{1pt}
+\setlength{\textfloatsep}{6.5pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5.5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5.5pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{3.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{3.5pt plus 1pt minus 1pt}
+\clubpenalty=0 \widowpenalty=0 \displaywidowpenalty=0
+\renewcommand{\refname}{References}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Modeling Cotranscriptional Riboswitch Regulation from Sequence Using Pretrained RNA Representations and Continuous-Time Markov Kinetics}\\[2pt]
+{\normalsize Asher Yan}
+\end{center}
+
+\vspace{1pt}
+{\small\textbf{Abstract.}
+Transcriptional riboswitches regulate gene expression while RNA polymerase (RNAP) is still synthesizing the RNA. Because nucleoside triphosphate (NTP) concentration controls elongation speed, identical sequences switch differently across speeds. Standard RNA structure models take only the completed sequence without ligand or NTP concentrations and therefore miss kinetic control. Here we apply a pretrained RNA encoder (RibonanzaNet) to growing $5'$ transcript prefixes and decode them with a three-state continuous-time Markov chain (CTMC) conditioned on ligand and NTP concentrations. Across $32{,}768$ \emph{Clostridium beijerinckii} ZTP riboswitch variants, our prefix CTMC lowers validation four-condition boundary readthrough root-mean-square error (RMSE) on fixed encoder features from $10.4$--$14.4$ percentage points (pp) to $5.21\pp$. Low-rank adaptation (LoRA) reaches $4.83\pp$ on validation and $4.61\pp$ on test variants. Decoder ablations show that an unliganded alternative state, sparse pairwise contacts, and $5'\to 3'$ synthesis order are required for zero-ligand speed sensitivity and higher-order genetic interactions. Pretrained features prevent overfitting to fixed background nucleotides and let LoRA fine-tuning across $524{,}000$ sequences recover long-range epistasis. Finally, mathematical analysis and multi-seed comparisons show that terminal readthrough counts leave intermediate folding trajectories non-unique.\par}
+
+\section{Introduction}
+Transcriptional riboswitches are noncoding RNA elements that bind small metabolites and direct RNAP to continue or terminate transcription before synthesis finishes~\citep{Wickiser2005,Strobel2019}. Transcriptional ON-riboswitches of the ZTP class sense 5-aminoimidazole-4-carboxamide ribonucleoside $5'$-monophosphate (ZMP) and its triphosphate (ZTP)~\citep{Kim2015}. In the \emph{C.\ beijerinckii} \emph{pfl} ZTP riboswitch, early transcription folds the upstream aptamer pocket before the downstream $3'$ terminator strand emerges~\citep{Kim2015,Strobel2019} (Fig.~\ref{fig:principle}b). Bound ZMP stabilizes tertiary contacts between junction J1/2 and helix P3 (Protein Data Bank, PDB, ID 9BZC~\citep{Jones2024PDB9BZC}) that block strand displacement by the terminator hairpin~\citep{Srinivas2013,Sulc2015,Strobel2019,Sang2025}. Low NTP concentration slows RNAP elongation and widens this ligand-binding window. Across $24{,}576$ matched variants~\citep{Kelly2025}, reducing NTP from $500$ to $100\,\mu\mathrm{M}$ raises ZMP-induced readthrough switching ($\Delta S$) by $+12.0\pp$ on average (Fig.~\ref{fig:principle}d). This speed dependence sets a $10.2\pp$ RMSE floor ($104\pp^2$ mean-squared error, MSE) for any predictor $\hat{F}(x,z)$ without NTP input (Fig.~\ref{fig:principle}a,c).
+
+\citet{Kelly2025} measured terminal readthrough across combinatorial ZTP riboswitch libraries using transcription elongation complex display (TECdisplay), extending wild-type cotranscriptional probing~\citep{Strobel2019} and coarse-grained simulations~\citep{Sang2025}. To model variant libraries, global-epistasis regressions and neural networks for multiplex assays of variant effect (MAVE-NN) fit additive, pairwise, or multilayer perceptron (MLP) functions over fixed mutated positions~\citep{Otwinowski2018,Tareen2022,Faure2024MoCHI}. Such fixed-position models fit measured conditions accurately, yet they offer no kinetic mechanism and cannot evaluate mutations outside the assayed sites. Equilibrium thermodynamic models incorporate ligand binding, but they assume rapid equilibration and neglect transcription speed. Conversely, pretrained RNA structure encoders such as RibonanzaNet~\citep{He2024Ribonanza} and RiNALMo~\citep{Penic2025} accept arbitrary sequences, but they process only the completed transcript without reaction concentrations.
+
+Here we connect pretrained RNA representations to nonequilibrium kinetics by applying RibonanzaNet to growing $5'$ prefixes and propagating state probabilities through a three-state CTMC conditioned on ligand and NTP concentrations. We benchmark this model against fixed-position regressions, $15$-position MLPs, and full-length equilibrium or neural predictors across withheld concentrations, transcription speeds, and $>500{,}000$ out-of-library variants. Systematic architectural ablations and mathematical proofs then establish which biophysical mechanisms terminal readthrough identifies and why intermediate folding trajectories remain non-unique.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=0.73\textwidth]{figures/fig1_main.pdf}
+  \caption{\textbf{Cotranscriptional kinetic control of the ZTP riboswitch.}
+  \textbf{a}, Predictors $\hat{F}(x,z)$ depending only on the completed $134$-nucleotide (nt) sequence $x$ and ligand concentration $z$ predict $\Delta S = 0\pp$ across NTP conditions ($\ge 10.2\pp$ RMSE).
+  \textbf{b}, Kinetic competition during $5'\to 3'$ elongation between ZMP-stabilized P3 pseudoknot formation (PDB 9BZC, low termination-to-elongation ratio $r_B$) and $3'$ terminator strand displacement (high ratio $r_U$) under time-scaling factor $\gamma_N$.
+  \textbf{c}, Schematic activation barrier ($\Delta G^\ddagger$, free energy $\Delta G$) and no-NTP MSE floor ($104\pp^2 = 86.2\pp^2$ mean NTP effect $+ 17.5\pp^2$ $z \times N$ interaction).
+  \textbf{d}, Empirical NTP-dependent switching change $\Delta S$ ($100$ vs.\ $500\,\mu\mathrm{M}$ NTP) across $24{,}576$ variants~\citep{Kelly2025}.}
+  \label{fig:principle}
+\end{figure}
+
+\section{Methods}
+\textbf{Datasets and splits.}
+We obtained public TECdisplay sequencing counts for the $134$-nt \emph{C.\ beijerinckii} \emph{pfl} ZTP riboswitch from \citet{Kelly2025} (Zenodo \doi{10.5281/zenodo.13829757}). The primary library varies $15$ binary positions (A/G or C/U, $32{,}768$ variants): nine $5'$ positions in P1 and J1/2--J2/1 ($512$ haplotypes) and six $3'$ positions in P3 and the terminator ($64$ haplotypes). Terminal readthrough was assayed in seven conditions: four two-replicate boundary conditions ($z \in \{0,1\}\,\mathrm{mM}$ ZMP crossed with $N \in \{500,100\}\,\mu\mathrm{M}$ NTP, $1.33\pp$ replicate RMSE floor) and three single-replicate ZMP doses ($31.6, 100, 316\,\mu\mathrm{M}$) at $500\,\mu\mathrm{M}$ NTP. We divided $5'$ and $3'$ haplotypes into $4 \times 4$ crossed blocks yielding $16{,}384$ training, $8{,}192$ validation, and $8{,}192$ test variants. We selected models on validation data and refitted them on all $24{,}576$ training-and-validation variants before scoring test variants. Because preliminary baseline checks had inspected the $15$-site test split, we also evaluated five external datasets: $369{,}000$ P2-loop mutants (positions $35, 37$), $132$-nt bulge deletions ($\Delta\mathrm{U113}/\Delta\mathrm{C116}$), their combined pool ($524{,}000$ training and $262{,}000$ validation variants), $4$-nt substitutions~\citep{Kelly2025}, and $263$ live-cell riboswitches across seven families~\citep{Bushhouse2025}.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=0.73\textwidth]{figures/fig2_main.pdf}
+  \caption{\textbf{Prefix encoder, CTMC kinetic decoder, and trajectory non-identifiability.}
+  \textbf{a}, Truncated $5'$ prefixes ($20, 40, \dots, L\,$nt) are encoded by RibonanzaNet, where pooled one-dimensional (1D) embeddings $H^{(g)}$ and top $J$ non-local two-dimensional (2D) pair features $P^{(g)}$ parameterize a three-state CTMC rate matrix $Q_{gq}(x,z)$ ($M \rightleftarrows U \rightleftarrows B$) driven by $z$ and time-scaling factor $\gamma_N$.
+  \textbf{b}, Discrete Markov states $\{U,B,M\}$ and non-commuting elongation stages ($q \in \{1,2\}$).
+  \textbf{c}, Trajectory non-identifiability (Appendix Theorem~\ref{thm:nonid}): distinct bound-occupancy trajectories $p_B(\ell)$ with matched decay rates and mode weights yield identical terminal curves $F(x, z, \gamma_N)$.}
+  \label{fig:arch}
+\end{figure}
+
+\textbf{Prefix encoder and sparse pairwise features.}
+To mirror $5'\to 3'$ synthesis, we slice each length-$L$ sequence $x$ into $G$ prefixes $x_{1:\ell_g}$ every $20\,$nt ($\ell_g = 20g$ for $g < G$, $\ell_G = L$, $G = 7$ at $134\,$nt). We truncate each prefix before tokenization and self-attention so $3'$ nucleotides cannot affect earlier steps (Fig.~\ref{fig:arch}a). The nine-layer RibonanzaNet encoder~\citep{He2024Ribonanza} outputs 1D embeddings $H^{(g)} \in \mathbb{R}^{\ell_g \times 256}$ and eighth-layer 2D pair features $P^{(g)} \in \mathbb{R}^{\ell_g \times \ell_g \times 64}$. Mean and maximum pools of $H^{(g)}$ form $h_g \in \mathbb{R}^{512}$ (with mean-pooled pairs $\bar{P}^{(g)} \in \mathbb{R}^{64}$), and a two-layer MLP maps $h_g$ to baseline log-rates for each rate channel $m$. To model tertiary contacts without quadratic parameters, we project $H_i^{(g)}$ to $\tilde{h}_i^{(g)} \in \mathbb{R}^{32}$ for each non-local pair ($j - i \ge 4$). A linear layer with sigmoid linear unit (SiLU) activation maps $\tfrac{1}{2}(P_{ij}^{(g)} + P_{ji}^{(g)})$, $\tfrac{1}{2}(\tilde{h}_i^{(g)} + \tilde{h}_j^{(g)})$, $|\tilde{h}_i^{(g)} - \tilde{h}_j^{(g)}|$, and eight Gaussian distance functions to $e_{ij}^{(g)} \in \mathbb{R}^{64}$. Linear projections map $e_{ij}^{(g)}$ to scores $s_{ij}^{(g)} \in \mathbb{R}$ and shifts $\psi_{ij,m}^{(g)} = \tanh(w_m^\top e_{ij}^{(g)})$. We select the top $J$ pairs ($J = 16$ fixed, $J = 8$ LoRA) via the $(J+1)$-st largest score $s_{(J+1)}^{(g)}$:
+\begin{equation}\label{eq:gate}
+  \Delta_m^{(g)} = \frac{M_m}{J}\sum_{j - i \ge 4} \sigma\!\left(\frac{s_{ij}^{(g)} - \theta}{\tau}\right)\tanh\!\left(\frac{\big(s_{ij}^{(g)} - s_{(J+1)}^{(g)}\big)_+}{\tau}\right)\psi_{ij,m}^{(g)},
+\end{equation}
+with learned scale $M_m > 0$, threshold $\theta$, logistic function $\sigma$, and $\tau = 0.5$.
+
+\textbf{CTMC kinetic decoder.}
+At each prefix $g < G$, a small MLP maps $(h_g, \bar{P}^{(g)})$ to progress rate $v_g > 0$ and updates $u_{g+1} = u_g + \Delta\ell_g v_g$ ($u_1 = 0$, $\Delta\ell_g = (\ell_{g+1}-\ell_g)/20$). Fractional overlap splits $[u_g,u_{g+1})$ into weights $W_{g1}, W_{g2} \in [0,1]$ across Stage~$1$ aptamer folding ($[0,1)$, $q=1$) and Stage~$2$ strand invasion ($[1,\infty)$, $q=2$). Within each stage, we model $K = 3$ Markov states $\{U, B, M\}$: unbound nascent RNA ($U$, initial state $p_0 = (1,0,0)^\top$), ligand-bound aptamer ($B$), and an unliganded alternative fold ($M$) (Fig.~\ref{fig:arch}a,b). We exponentiate 1D baseline log-rates plus 2D shifts $\Delta_m^{(g)}$ and scale binding ($U \to B$) by ZMP concentration $z$ ($\mathrm{mM}$) to form the rate matrix
+\begin{equation}\label{eq:generator}
+  Q_{gq}(x, z) =
+  \begin{pmatrix}
+    -z a_{gq}(x) - c_{gq}(x) & z a_{gq}(x) & c_{gq}(x) \\
+    b_{gq}(x) & -b_{gq}(x) & 0 \\
+    d_{gq}(x) & 0 & -d_{gq}(x)
+  \end{pmatrix}.
+\end{equation}
+Transcription speed scales dwell times by $\gamma_N$ ($\gamma_{500} = 1$, learned $\gamma_{100} > 0$) and propagates state probabilities $p_g(x,z,\gamma_N)$ via double-precision matrix exponentials to $p_{\mathrm{pre}} = p_G$. At $g = G$, final-prefix features predict each state's termination-to-elongation ratio $r_a(x) > 0$, giving terminal readthrough $F(x, z, \gamma_N)$ and $\Delta S(x) = [F(x,1,\gamma_{100}) - F(x,0,\gamma_{100})] - [F(x,1,1) - F(x,0,1)]$:
+\begin{equation}\label{eq:readout}
+  p_{\mathrm{pre}}(x, z, \gamma_N)^\top = p_0^\top \prod_{g=1}^{G-1}\prod_{q=1}^{2} \exp\!\big(\gamma_N \Delta\ell_g W_{gq} Q_{gq}(x, z)\big),
+  \qquad
+  F(x, z, \gamma_N) = \sum_{a \in \{U,B,M\}} \frac{p_{\mathrm{pre},a}(x, z, \gamma_N)}{1 + \gamma_N r_a(x)}.
+\end{equation}
+This parameterization fixes all three state roles uniquely, whereas a two-state chain ($c_{gq} = d_{gq} = 0$) traps zero-ligand occupancy in $U$ and forces a constant speed logit offset $-\ln\gamma_{100}$ across all sequences (Appendix~\ref{app:math}).
+
+\textbf{Training and baselines.}
+For variant $i$, condition $c$, and replicate $k$, we fit readthrough ($y_{ick}^{\mathrm{RT}}$) and terminated ($y_{ick}^{\mathrm{term}}$) counts ($n_{ick} = y_{ick}^{\mathrm{RT}}+y_{ick}^{\mathrm{term}} \ge 1$) under a Beta-Binomial negative log-likelihood. The likelihood uses mean $\mu_{ick} = \sigma(\operatorname{logit} F(x_i,z_c,\gamma_{N_c}) + \delta_{ck})$, concentration $\phi \ge 1$ ($\alpha = \phi\mu_{ick}$, $\beta = \phi(1-\mu_{ick})$), and zero-sum replicate offsets $\delta_{ck}$. We train the decoder for $36$ epochs on fixed RibonanzaNet weights, then fine-tune rank-$4$ LoRA adapters~\citep{Hu2022LoRA} for four epochs~\citep{Kumar2022LPFT} with auxiliary supervision on chemical reactivity (weight $0.10$) and $466$ heterologous \emph{Escherichia coli} terminators~\citep{Chen2013}. Baselines include fixed-site models on $\{-1,+1\}^{15}$ (additive, $124$-term pairwise regression, two-layer MLP), globally pooled $134$-nt RibonanzaNet heads (Boltzmann equilibrium, equilibrium plus low-NTP offset, $(z,N)$ MLP), and ablations of $K$, $J$, synthesis order, and pretraining.
+
+\section{Results}
+\subsection{Prefix-Based CTMC Decoding Overcomes Full-Length Representation Limits}
+We first evaluated all models across all seven observed conditions on the $15$-position library (Fig.~\ref{fig:bench}a, Appendix Table~\ref{tab:u004_summary}). Within those $15$ binary sites, a two-layer $15$-position MLP reached $2.96\pp$ validation boundary RMSE ($2.48\pp$ test) versus $7.38\pp$ for pairwise regression, confirming strong higher-order epistasis. By contrast, globally pooled predictors on fixed $134$-nt RibonanzaNet features performed poorly across output layers. A full-length Boltzmann equilibrium head reached $12.9\pp$ boundary RMSE, and adding a low-NTP logit offset gave $10.4\pp$. Even a $(z,N)$-conditioned full-length MLP reached $14.4\pp$ because global pooling over the terminator-dominated $134$-nt transcript masks localized aptamer contacts. On the same fixed RibonanzaNet weights, our $20$-nt prefix CTMC decoder ($J = 16$) cut validation boundary RMSE nearly threefold to $5.21\pp$ ($4.86\pp$ seven-condition, $R^2 = 0.954$). Rank-$4$ LoRA ($J = 8$) further lowered validation boundary RMSE to $4.83\pp$ ($4.28\pp$ five-seed ensemble) and reached $4.61\pp$ boundary and $4.35\pp$ seven-condition RMSE ($R^2 = 0.963$) on test variants.
+
+We next tested extrapolation to unseen chemical conditions by training models only on $\{0,1\}\,\mathrm{mM}$ ZMP boundary data (Fig.~\ref{fig:bench}b). Across withheld ZMP doses ($31.6, 100, 316\,\mu\mathrm{M}$), direct $15$-position MLP predictions degraded to $9.21\pp$, while full-length equilibrium and MLP heads reached $7.76\pp$ and $12.0\pp$. Our prefix CTMC decoder reached $4.91\pp$ ($R^2 = 0.939$), beating both linear-$z$ ($5.26\pp$) and log-$z$ logit ($6.43\pp$) interpolation between its own boundary predictions. Within the $15$ fixed sites, linear-$z$ interpolation of the $15$-position MLP boundary predictions achieved lower error ($3.77\pp$, vs.\ $4.93\pp$ logit) because ZMP binding at $500\,\mu\mathrm{M}$ NTP remains nearly first-order below $316\,\mu\mathrm{M}$. Unlike our prefix CTMC model, however, that $15$-site interpolator provides no kinetic parameters, rejects outside mutations, and cannot adjust to unseen transcription speeds. When we withheld all $100\,\mu\mathrm{M}$ NTP data and calibrated only $\gamma_{100} = 2.17$ on $32$ variants, our model lowered $100\,\mu\mathrm{M}$ NTP RMSE from $20.3\pp$ to $12.4\pp$, beating $32$-variant equilibrium ($16.0\pp$) and global offset ($13.0\pp$) baselines.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=0.73\textwidth]{figures/fig3_main.pdf}
+  \caption{\textbf{Accuracy, unseen-concentration prediction, and decoder ablations on the $15$-position library.}
+  \textbf{a}, Validation boundary-condition RMSE ($8{,}192$ variants). Asterisks mark $15$-position binary models undefined outside those $15$ sites.
+  \textbf{b}, RMSE on withheld intermediate ZMP concentrations ($31.6, 100, 316\,\mu\mathrm{M}$) trained only on $\{0, 1\}\,\mathrm{mM}$ boundary conditions.
+  \textbf{c}, CTMC state-count and reversibility ablation ($K \in \{2, 3, 4\}$, $J = 16$).
+  \textbf{d}, Synthesis-order ablations with fixed weights ($J = 16$, top) or retraining at $J = 8$ pairs (bottom).}
+  \label{fig:bench}
+\end{figure}
+
+\subsection{Decoder Ablations Reveal Biophysical Requirements of Cotranscriptional Switching}
+We next ablated each component of the kinetic decoder on fixed RibonanzaNet prefixes to link prediction accuracy to biophysical mechanisms (Fig.~\ref{fig:bench}c,d). Even prior to neural network fitting, raw replicate counts rule out two simplified kinetic schemes (Appendix~\ref{app:math}). If slower elongation rescaled only termination competition ($\gamma_N$ acting solely in $(1 + \gamma_N r_a)^{-1}$), readthrough at $100\,\mu\mathrm{M}$ NTP could never exceed readthrough at $500\,\mu\mathrm{M}$ NTP. At $1\,\mathrm{mM}$ ZMP, however, $1{,}410$ of $8{,}192$ validation variants gain over $+5\pp$ in Replicate~$1$ and retain a $+9.57\pp$ mean gain in Replicate~$2$, proving that slower transcription alters pre-termination folding. At $0\,\mathrm{mM}$ ZMP, cross-replicate covariance similarly rejects a sequence-constant logit offset, setting a $1.61\pp$ irreducible RMSE floor on two-state ligand-binding chains. Consistent with this bound, two-state decoders without state $M$ plateau at $6.56\pp$ (irreversible, $6.17\pp$ seven-condition) and $7.03\pp$ (reversible, $6.53\pp$) zero-ligand RMSE. By contrast, three-state decoding ($U \rightleftarrows M$) lowers zero-ligand RMSE to $5.19\pp$ and seven-condition RMSE to $4.86\pp$, whereas a four-state chain overfits ($6.02\pp$, Fig.~\ref{fig:bench}c).
+
+Second, omitting 2D pairwise features ($J = 0$) raised seven-condition RMSE from $5.21\pp$ ($J = 8$) and $4.86\pp$ ($J = 16$) to $8.82\pp$ ($J = 32$: $5.24\pp$). In a Walsh--Hadamard decomposition of $\Delta S$, $78.3\%$ of reproducible variance is epistatic ($47.8\%$ pairwise, $14.7\%$ third-order, $15.8\%$ fourth- and higher-order). Setting $J = 0$ (vs.\ $J = 16$) cut third-order epistasis $R^2$ from $63.7\%$ to $32.0\%$ and erased fourth- and higher-order prediction ($29.1\%$ to $-2.1\%$), whereas LoRA ($J = 8$) reached $69.4\%$ and $38.3\%$. We then tested whether these learned pair weights capture physical 3D contacts in the ZMP-bound crystal structure (PDB 9BZC~\citep{Jones2024PDB9BZC}). Without structural labels, final-prefix pair weights ranked $<3.5\,$\AA\ contacts ($|j - i| \ge 12$, $2{,}871$ pairs) at an area under the receiver operating characteristic curve (AUROC) of $0.664$, versus $0.435$ for fixed pair norms $\|P_{ij}^{(G)}\|_2$. Contact ranking held across the $2{,}068$ pairs with zero library-varied sites ($\mathrm{AUROC} = 0.660$, Appendix Fig.~\ref{fig:supp_struct}).
+
+Third, sequential $5'\to 3'$ matrix multiplication is required for accurate decoding (Fig.~\ref{fig:bench}d). With fixed $J = 16$ weights, replacing Eq.~\eqref{eq:readout} by a time-averaged exponential $\exp(\gamma_N \sum_{g,q} \Delta\ell_g W_{gq} Q_{gq})$ raised RMSE from $4.86\pp$ to $12.8\pp$, and $3'\to 5'$ order gave $17.7\pp$. Even after retraining at $J = 8$ with sparse 2D pairs, single-step full-length CTMC decoding ($5.74\pp$) and $3'\to 5'$ propagation ($5.43\pp$) trailed $5'\to 3'$ propagation ($5.21\pp$), confirming that aptamer folding precedes terminator displacement.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=0.73\textwidth]{figures/fig4_main.pdf}
+  \caption{\textbf{Pretraining ablation, sample-size scaling across $524{,}000$ variants, and seed reproducibility.}
+  \textbf{a}, Randomly initialized vs.\ pretrained LoRA models ($16{,}384$ training variants) evaluated without retraining on P2-loop effects ($\rho$), $4$-nt substitution variants ($\rho$), $263$ live-cell riboswitch constructs ($\rho$), and PDB 9BZC $<3.5\,$\AA\ contacts (AUROC, random baseline $0.50$).
+  \textbf{b}, Learning curves ($n_{\mathrm{train}} = 2{,}048$ to $524{,}000$) comparing a fixed encoder and rank-$4$ LoRA on the $32{,}768$-variant validation subset.
+  \textbf{c}, Deletion-by-loop epistasis RMSE across $n_{\mathrm{train}}$ on the $32{,}768$-variant subset ($6.75\pp$ zero-epistasis baseline, $6.20\pp$ replicate floor).
+  \textbf{d}, Inter-seed Pearson correlation $r$ across five random seeds.}
+  \label{fig:scaling}
+\end{figure}
+
+\subsection{Pretraining and Multi-Library Fine-Tuning Enable Prediction of Local Mutations and Epistasis}
+To test whether pretraining is necessary, we trained the $11.3$-million-parameter encoder and CTMC decoder from random initialization on the $16{,}384$ primary training variants. Within the $15$-position validation split, this randomly initialized model reached $3.37\pp$ seven-condition RMSE after six epochs (vs.\ $4.57\pp$ for pretrained rank-$4$ LoRA). However, $119$ of $134$ nucleotides never vary in the primary library, allowing a randomly initialized network to fit the library by memorizing the $15$ varied coordinates against a fixed sequence context.
+
+We tested mutations outside those $15$ positions to expose this overfitting (Fig.~\ref{fig:scaling}a). On P2-loop mutants at positions $35$ and $37$, the randomly initialized model reached $R^2 = 0.901$ ($7.43\pp$ RMSE) on overall readthrough from shared background alone, trailing a constant copy of its wild-type prediction ($6.88\pp$, $R^2 = 0.915$). For within-background loop effects, it correlated negatively with experiment (Spearman $\rho = -0.146$), whereas pretrained LoRA restored positive prediction without retraining ($\rho = +0.245$) and preserved PDB 9BZC contact ranking ($\mathrm{AUROC} = 0.664$ vs.\ $0.580$). Pretrained features also improved ranking on $12{,}300$ $4$-nt substitutions ($\rho = 0.520$ vs.\ $0.014$, despite a baseline offset) and $263$ live-cell constructs across seven families~\citep{Bushhouse2025} ($\rho = 0.442$ vs.\ $0.032$, capturing ON-riboswitches but $0/29$ OFF-riboswitches). After refitting on all $24{,}576$ primary variants, the pretrained model ranked $369{,}000$ P2-loop variants at $\rho = 0.927$ ($9.16\pp$ RMSE) and $2{,}048$ stem-and-loop variants at $\rho = 0.767$ ($8.50\pp$ RMSE, Appendix Table~\ref{tab:transfer_summary}).
+
+We finally tested coupling across $\sim 80\,$nt by combining the P2-loop library with a $132$-nt terminator bulge-deletion library ($\Delta\mathrm{U113}/\Delta\mathrm{C116}$). Without retraining, $\Delta\mathrm{U113}/\Delta\mathrm{C116}$ shifts readthrough by $-1.87$ log-odds ($40.4\pp$ raw RMSE, $16.8\pp$ after $32$-variant offset calibration) and alters P2-loop effects epistatically. We trained fixed-encoder and rank-$4$ LoRA models across $n_{\mathrm{train}} = 2{,}048$ to $524{,}000$ combined sequences, evaluating learning curves on a $32{,}768$-variant subset ($6.75\pp$ zero-epistasis baseline, Fig.~\ref{fig:scaling}b,c) and final accuracy on all $262{,}000$ validation variants ($123{,}000$ contrasts, $6.50\pp$ baseline). At $n_{\mathrm{train}} = 524{,}000$, LoRA lowered full-validation RMSE to $4.34\pp$ ($R^2 = 0.965$, vs.\ $6.65\pp$ fixed, near the $3.29\pp$ replicate floor) while keeping PDB 9BZC contact ranking ($\mathrm{AUROC} = 0.665$). On deletion-by-loop epistasis, the fixed encoder never beat the zero-epistasis baseline, whereas LoRA surpassed it from $98{,}000$ sequences onward ($6.35\pp$ vs.\ $6.50\pp$, and $6.38\pp$ from $120$-nt occupancies $p_g$ alone). Two-replicate noise ($6.06\pp$) accounts for $87.0\%$ of contrast variance, so this $4.42\%$ raw $R^2$ equals $31.6\%$ ($95\%$ confidence interval, CI: $18.8\%$--$48.6\%$) noise-corrected epistasis $R^2$.
+
+\section{Discussion}
+\textbf{Comparison with hypotheses.}
+Our results clarify when biophysical structure improves sequence-to-function models of cotranscriptional regulation. Within fixed assayed sites at measured speeds, an unstructured MLP interpolated linearly in $z$ achieves the lowest error because higher-order epistasis is strong and low-dose binding stays nearly linear. Outside measured sites or speeds, however, high aggregate $R^2$ from background memorization is deceptive, and globally pooled full-length encoders miss transient aptamer folding. Our prefix CTMC decoder resolves this bottleneck on pretrained $5'$ prefixes without structural labels.
+
+\textbf{Limitations and trajectory non-identifiability.}
+Theory and multi-seed experiments establish strict limits on what terminal readthrough alone can identify. Appendix Theorem~\ref{thm:nonid} proves that even with fixed state roles and non-commuting rate matrices, continuous families of early- versus late-folding trajectories share matched decay rates and weights and yield identical terminal readthrough across all conditions (Fig.~\ref{fig:arch}c). Five random seeds illustrate this non-uniqueness (Fig.~\ref{fig:scaling}d). Terminal readthrough $F$ ($r = 0.988$), $\Delta S$ ($r = 0.942$), bound occupancy $p_{\mathrm{pre},B}$ ($r = 0.967$), and prefix-interval $\Delta S$ shares ($r = 0.821$, placing $63.1\%$ of $\Delta S$ in $100$--$120\,$nt) remain reproducible, whereas zero-ligand occupancy $p_{\mathrm{pre},M}$ varies across seeds ($r = 0.555$, $12.7\pp$ difference) via compensatory rate shifts ($r = -0.506$). Furthermore, single-scalar $\gamma_{100}$ calibration captures mean termination shifts better than variant-specific $\Delta S$, unseen deletions require offset calibration, and single-family ON-riboswitch training fails on OFF-riboswitches.
+
+\textbf{Next steps and availability.}
+Future work can resolve intermediate trajectories by constraining prefix occupancies $p_g$ with cotranscriptional selective $2'$-hydroxyl acylation analyzed by primer extension and sequencing (SHAPE-Seq) profiles~\citep{Strobel2019}. Cross-polarity generalization will separately require joint training across ON- and OFF-riboswitch families~\citep{Bushhouse2025}. Raw TECdisplay counts are on Zenodo (\doi{10.5281/zenodo.13829757})~\citep{Kelly2025}, and our code and preprocessing pipeline are available at \url{https://github.com/Polarnova/ztp-cotrans-ctmc}.
+
+\clearpage
+\bibliographystyle{unsrtnat}
+{\small\bibliography{references}}
+
+\clearpage
+\appendix
+\section{Mathematical Properties of the Three-State Kinetic Decoder}\label{app:math}
+
+\begin{proposition}[Readthrough monotonicity under termination-only time scaling]\label{prop:escape}
+In any $K$-state kinetic model with terminal readthrough $F(x, z, \gamma) = \sum_{a=1}^K p_{\mathrm{pre},a}(x, z)(1 + \gamma r_a(x))^{-1}$ and $r_a(x) \ge 0$, if slowing transcription increases only the termination-to-elongation ratio ($\gamma > 1$) without altering pre-termination occupancies $p_{\mathrm{pre},a}(x, z)$, then $F(x, z, \gamma) \le F(x, z, 1)$ for every sequence $x$ and ligand concentration $z$.
+\end{proposition}
+\emph{Proof.} Since $r_a(x) \ge 0$ and $\gamma > 1$, $(1 + \gamma r_a(x))^{-1} \le (1 + r_a(x))^{-1}$ for each state $a$. Weighting by nonnegative probabilities $p_{\mathrm{pre},a}(x, z) \ge 0$ yields $F(x, z, \gamma) \le F(x, z, 1)$, so $F_{100} > F_{500}$ implies $\gamma_N$ alters $p_{\mathrm{pre}}$. $\square$
+
+\begin{proposition}[Uniqueness of state roles and two-state zero-ligand restriction]\label{prop:k3}
+Consider the three-state rate matrix $Q(z)$ in Eq.~\eqref{eq:generator} on $\{U,B,M\}$ with $a,b,c,d > 0$, standard basis vectors $(e_U, e_B, e_M)$, and initial state $p_0 = e_U = (1,0,0)^\top$.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+  \item Any invertible similarity transformation $T$ satisfying $T\mathbf{1} = \mathbf{1}$, $p_0^\top T = p_0^\top$, and preserving the zero pattern and $z$-linearity of $T^{-1}Q(z)T$ across $z \ge 0$ satisfies $T = I_3$.
+  \item In two-state ligand-binding reductions ($c = d = 0$), $p_0^\top Q(0) = 0$ forces $p_{\mathrm{pre}}(x,0,\gamma) = (1,0)^\top$ and a sequence-invariant zero-ligand logit offset $\operatorname{logit} F_2(x,0,\gamma_{100}) - \operatorname{logit} F_2(x,0,1) = -\ln\gamma_{100}$ across all $n$ variants $x_i$. Let $\Phi(u,v) = (u(1-v), v(1-u))$ define the empirical matrix $X \in \mathbb{R}^{n\times 2}$ with rows $X_{i,:} = \Phi(F_{i,100}, F_{i,500})$ at $z = 0$. Any constant logit-offset predictor $\operatorname{logit}\hat{F}_{i,100} - \operatorname{logit}\hat{F}_{i,500} \equiv \delta$ produces a rank-$1$ matrix $\widehat{X}$ with rows $\Phi(\hat{F}_{i,100}, \hat{F}_{i,500})$ under a map of Jacobian Frobenius norm at most $\sqrt{2}$, bounding its two-speed probability RMSE below by $50\sqrt{\lambda_{\min}(\frac{1}{n}X^\top X)}\pp$ ($1.61\pp$ via the symmetrized cross-replicate Gram estimator at $z = 0$).
+\end{enumerate}
+\end{proposition}
+\emph{Proof.} For (1), preserving the $(U,U)$ and $(U,B)$ support of $\partial_z(T^{-1}Q(z)T) = a(T^{-1}e_U)((e_B - e_U)^\top T)$ requires $T^{-1}e_U \propto e_U$ (so $Te_U = e_U$ by $e_U^\top T = e_U^\top$) and $((e_B - e_U)^\top T)_M = 0$. Combined with $T\mathbf{1} = \mathbf{1}$, this fixes row~$B$ of $T$ to $(0,1,0)$ and row~$M$ to $(0, t, 1-t)$, and vanishing of entry $(U,B)$ in $T^{-1}Q(0)T$ gives $ct = 0 \implies t = 0$, hence $T = I_3$. For (2), $F_2(x,0,\gamma) = (1 + \gamma r_U(x))^{-1}$ has logit $-\ln\gamma - \ln r_U(x)$, whose difference cancels $-\ln r_U(x)$, and the Eckart--Young rank-$1$ bound with $\|\Phi(u,v) - \Phi(\hat{u},\hat{v})\|_2 \le \sqrt{2}\|(u-\hat{u}, v-\hat{v})\|_2$ gives the RMSE floor. $\square$
+
+\begin{theorem}[Spectral equivalence and trajectory non-identifiability]\label{thm:nonid}
+Fix sequence $x$ and ligand concentration $z > 0$ across positive-duration intervals $h = 1,\dots,H$ ($H = 2(G-1)$ indexing $(g,q)$ with $\tau_h = \Delta\ell_g W_{gq} > 0$) and $A_h(z) = \tau_h Q_h(x,z)$ on $M \rightleftarrows U \rightleftarrows B$ with rates $a_h,b_h,c_h,d_h > 0$ and termination ratios $r_a(x) > 0$. Similarity transformation under detailed balance diagonalizes each $A_h(z) = -\sum_{\nu=0}^2 \lambda_{h\nu}(z) P_{h\nu}(z)$ with real eigenvalues $-\lambda_{h\nu}(z) \le 0$ and idempotent spectral projectors $P_{h\nu}(z)$. Grouping multi-indices $\boldsymbol{\nu} \in \{0,1,2\}^H$ by total decay rate $\Lambda_{\boldsymbol{\nu}}(z) = \sum_{h=1}^H \lambda_{h \nu_h}(z)$ and distinct ratios $\tilde{r} \in \{r_a(x)\}$ ($v_{\tilde{r}} = \sum_{a: r_a = \tilde{r}} e_a$) gives
+\begin{equation}
+  F(x, z, \gamma) = \sum_{\Lambda, \tilde{r}} C_{\Lambda, \tilde{r}}(x, z)\,\frac{e^{-\gamma \Lambda(z)}}{1 + \gamma \tilde{r}},
+  \qquad
+  C_{\Lambda, \tilde{r}}(x, z) = \sum_{\boldsymbol{\nu}: \Lambda_{\boldsymbol{\nu}} = \Lambda} p_0^\top P_{1 \nu_1}(z)\cdots P_{H \nu_H}(z)\,v_{\tilde{r}}.
+\end{equation}
+Two piecewise-constant realizations yield identical functions $\gamma \mapsto F(x, z, \gamma)$ on an open interval of $\gamma > 0$ if and only if their nonzero spectral triples $\{(\Lambda, \tilde{r}, C_{\Lambda,\tilde{r}}) : C_{\Lambda,\tilde{r}} \neq 0\}$ coincide. For a three-interval sequence $(u_1 R(z), u_2 R(z), S(z))$ of generators of the form Eq.~\eqref{eq:generator} with $u_1,u_2 > 0$, durations $t_1,t_2,t_3 > 0$, $[R(z), S(z)] \neq 0$, and $p_0^\top R(z) \neq 0$, any nonzero rate rescaling $(u_1, u_2) \mapsto (u_1 + \epsilon,\, u_2 - \frac{t_1}{t_2}\epsilon)$ with $-u_1 < \epsilon < \frac{t_2}{t_1}u_2$ alters intermediate occupancy after interval~$1$ while leaving $F(x, z, \gamma)$ invariant across all $z \ge 0$ and $\gamma > 0$.
+\end{theorem}
+\emph{Proof.} Real analyticity of $\gamma \mapsto F(x,z,\gamma)$ on $(0,\infty)$ extends equality from an open interval to $\mathbb{C}\setminus(-\infty,0)$, where leading-order exponential decay as $\gamma \to \infty$ and pole separation at $\gamma = -1/\tilde{r}$ establish linear independence of $e^{-\gamma\Lambda}/(1+\gamma\tilde{r})$. Under $(u_1+\epsilon)t_1 + (u_2 - \frac{t_1}{t_2}\epsilon)t_2 = u_1 t_1 + u_2 t_2$, $\exp[\gamma t_1(u_1+\epsilon)R(z)]\exp[\gamma t_2(u_2-\frac{t_1}{t_2}\epsilon)R(z)] = \exp[\gamma(u_1 t_1 + u_2 t_2)R(z)]$ leaves the full product invariant even with non-commuting $S(z)$, whereas real nonpositive eigenvalues of $R(z)$ and $p_0^\top R(z) \neq 0$ ensure $p_0^\top \exp[\gamma t_1(u_1+\epsilon)R(z)]$ strictly changes for $\epsilon \neq 0$. $\square$
+
+\clearpage
+\section{Supplementary Tables and Structural Comparisons}\label{app:supp}
+
+\begin{table}[ht!]
+  \centering
+  \small
+  \caption{\textbf{Validation and test readthrough RMSE (pp) and $R^2$ on the primary $15$-position ZTP library} ($8{,}192$ validation variants trained on $16{,}384$ variants, and $8{,}192$ test variants refitted on $24{,}576$ variants. Asterisks mark $15$-position binary models unable to process out-of-library sequences).}
+  \label{tab:u004_summary}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    \textbf{Model} & \textbf{Sequence Input \& Output Layer} & \textbf{Val (4 Bound.)} & \textbf{Val (All 7)} & \textbf{Test (4 Bound.)} & \textbf{Test (All 7, $R^2$)} \\
+    \midrule
+    Single-site additive* & $15$ binary sites, linear & $17.3$ & $16.5$ & $17.3$ & $16.4$ ($0.474$) \\
+    Domain-interaction regression* & $15$ binary sites, $31$ base-pair \& stem terms & $8.57$ & $8.26$ & $8.50$ & $8.18$ ($0.870$) \\
+    Pairwise regression* & $15$ binary sites, $124$ total terms ($105$ pairwise) & $7.38$ & $6.99$ & $7.30$ & $6.90$ ($0.907$) \\
+    $15$-position MLP* & $15$ binary sites, $2$-layer MLP & $2.96$ & $2.85$ & $2.48$ & $2.43$ ($0.989$) \\
+    \midrule
+    Full-length equilibrium & $134\,$nt fixed RibonanzaNet + Boltzmann layer & $12.9$ & $11.1$ & $12.4$ & $10.6$ ($0.781$) \\
+    Full-length + NTP offset & $134\,$nt fixed RibonanzaNet + Boltzmann + offset & $10.4$ & $9.13$ & $8.97$ & $7.77$ ($0.882$) \\
+    Full-length + MLP & $134\,$nt fixed RibonanzaNet + $(z,N)$ MLP & $14.4$ & $12.8$ & $13.6$ & $12.2$ ($0.712$) \\
+    \midrule
+    Prefix CTMC ($K=2$) & $20$-nt prefixes, fixed + $2$-state CTMC ($J=16$) & $6.61$ & $6.17$ & --- & --- \\
+    Prefix CTMC ($J=0$) & $20$-nt prefixes, fixed + 1D-only $3$-state CTMC & $9.33$ & $8.82$ & --- & --- \\
+    Prefix CTMC (fixed) & $20$-nt prefixes, fixed + $3$-state CTMC ($J=16$) & $5.21$ & $4.86$ & --- & --- \\
+    \textbf{Prefix CTMC (LoRA)} & $20$-nt prefixes, rank-$4$ LoRA + $3$-state ($J=8$) & $\mathbf{4.83}$ & $\mathbf{4.57}$ & $\mathbf{4.61}$ & $\mathbf{4.35}$ ($\mathbf{0.963}$) \\
+    \textbf{Prefix CTMC ($5$-seed)} & $5$-seed ensemble of rank-$4$ LoRA + $3$-state & $\mathbf{4.28}$ & $\mathbf{4.03}$ & --- & --- \\
+    Randomly initialized & Same architecture trained from random weights & $3.54$ & $3.37$ & --- & --- \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{table}[ht!]
+  \centering
+  \small
+  \caption{\textbf{Out-of-library generalization and multi-library fine-tuning benchmarks} (evaluating predictions without retraining from the primary model trained on $24{,}576$ variants and multi-library fine-tuning on $524{,}000$ variants).}
+  \label{tab:transfer_summary}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llrrrl@{}}
+    \toprule
+    \textbf{Dataset \& Perturbation} & \textbf{Evaluation Setting} & \textbf{Variants (Obs.)} & \textbf{RMSE (pp)} & \textbf{Spearman $\rho$} & \textbf{Setting \& Notes} \\
+    \midrule
+    P2-loop mutations ($35\mathrm{N},37\mathrm{N}$) & No retraining ($134\,$nt, $100\,\mu\mathrm{M}$ NTP) & $369{,}000$ ($737\mathrm{k}$) & $9.16$ & $0.927$ & Intact backbone ($R^2 = 0.853$) \\
+    Stem $\times$ P2-loop sublibrary & No retraining, test split ($134\,$nt) & $2{,}048$ & $8.50$ & $0.767$ & Multi-region ($R^2 = 0.582$) \\
+    $4$-nt substitution variants & No retraining, validation / test splits & $12{,}300$ / $1{,}030$ & $38.2$ / $36.6$ & $0.612$ / $0.664$ & Rank preserved, offset shift \\
+    Bulge deletion ($\Delta\mathrm{U113}/\Delta\mathrm{C116}$) & Raw $\to$ $32$-variant calibration (test) & $8{,}192$ ($16.4\mathrm{k}$) & $40.4 \to 16.8$ & $0.491$ & $-1.87$ log-odds offset \\
+    Live-cell $7$ families~\citep{Bushhouse2025} & Basal / ligand fold-change & $263$ & --- & $0.540$ / $0.285$ & $96.6\%$ ON, $0/29$ OFF ($16\mathrm{k}$: $\rho=0.442$) \\
+    \midrule
+    Intact + bulge-deleted P2 loops & $524{,}000$-trained fixed encoder & $262{,}000$ ($524\mathrm{k}$) & $6.65$ & $0.940$ & Worse than $6.50\pp$ zero-epistasis \\
+    \textbf{Intact + bulge-deleted P2 loops} & $\mathbf{524{,}000}$\textbf{-trained rank-$4$ LoRA} & $262{,}000$ ($524\mathrm{k}$) & $\mathbf{4.34}$ & $\mathbf{0.965}$ & $\mathbf{31.6\%}$ noise-corrected epistasis $R^2$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{figure}[ht!]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_supp_struct.pdf}
+  \caption{\textbf{Supplementary alignment with PDB 9BZC crystal contacts and wild-type cotranscriptional SHAPE-Seq.}
+  \textbf{a}, Heavy-atom contacts in the ZTP aptamer crystal structure (PDB 9BZC~\citep{Jones2024PDB9BZC}, upper-left) versus final-prefix pair gate weights learned from readthrough counts alone (lower-right).
+  \textbf{b}, Migration of the top $J = 8$ selected pairs across prefix lengths (left, linking P3 residues $86$--$93$ to terminator bulge positions $\mathrm{U113}$ and $\mathrm{C116}$ at $134\,$nt) and long-range contact-ranking AUROC ($|j - i| \ge 12$) stratified by how many paired positions vary in the $15$-position library (right).
+  \textbf{c}, Qualitative comparison of wild-type state-occupancy $L_1$ distance $\|p_g(1\,\mathrm{mM}) - p_g(0)\|_1$ across prefix lengths against cotranscriptional SHAPE-Seq reactivity change $|\Delta R_{\mathrm{SHAPE}}|$~\citep{Strobel2019} (Spearman $\rho = 0.200$ across five matched lengths).}
+  \label{fig:supp_struct}
+\end{figure}
+
+\end{document}

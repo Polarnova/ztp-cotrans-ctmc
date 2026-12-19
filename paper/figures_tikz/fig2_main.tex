@@ -1,0 +1,232 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{nature_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+
+% Pure white 190 x 116 mm canvas
+\path[use as bounding box] (0, 0) rectangle (190, -116);
+\fill[white] (0, 0) rectangle (190, -116);
+
+% ==============================================================================
+% PANEL a: Causal sequence-to-operator architecture (y = 0 .. -58.5 mm)
+% ==============================================================================
+\panellabel{1.0, -4.2}{a}{Prefix encoder and continuous-time Markov kinetic decoder}
+
+% 1. Left: Suffix-free nascent prefix grid
+\node[font=\sffamily\bfseries\fontsize{7.4}{8.7}\selectfont, text=NatDark] at (15.5, -10.2) {$5'$ transcript prefixes};
+
+\node[anchor=east, font=\sffamily\fontsize{7.1}{8.3}\selectfont, text=NatMuted] at (8.8, -15.4) {$20$};
+\fill[NatSky, rounded corners=1pt] (9.6, -16.8) rectangle (13.8, -14.0);
+\draw[NatRule, densely dashed, line width=0.5pt, rounded corners=1pt] (13.8, -16.8) rectangle (26.2, -14.0);
+
+\node[anchor=east, font=\sffamily\fontsize{7.1}{8.3}\selectfont, text=NatMuted] at (8.8, -20.8) {$40$};
+\fill[NatSky, rounded corners=1pt] (9.6, -22.2) rectangle (17.5, -19.4);
+\draw[NatRule, densely dashed, line width=0.5pt, rounded corners=1pt] (17.5, -22.2) rectangle (26.2, -19.4);
+
+\node[anchor=east, font=\sffamily\fontsize{7.1}{8.3}\selectfont, text=NatDark] at (8.8, -26.2) {$\ell_g$};
+\fill[NatSky, rounded corners=1pt] (9.6, -27.6) rectangle (17.5, -24.8);
+\fill[NatTealSoft, rounded corners=1pt] (17.8, -27.6) rectangle (22.0, -24.8);
+\draw[NatRule, densely dashed, line width=0.5pt, rounded corners=1pt] (22.0, -27.6) rectangle (26.2, -24.8);
+
+\node[anchor=east, font=\sffamily\bfseries\fontsize{7.1}{8.3}\selectfont, text=NatDark] at (8.8, -31.6) {$L$};
+\fill[NatSky, rounded corners=1pt] (9.6, -33.0) rectangle (17.5, -30.2);
+\fill[NatTealSoft, rounded corners=1pt] (17.8, -33.0) rectangle (22.0, -30.2);
+\fill[NatCoralSoft, rounded corners=1pt] (22.3, -33.0) rectangle (26.2, -30.2);
+
+\node[font=\sffamily\fontsize{6.9}{8.2}\selectfont, text=NatMuted] at (16.5, -37.2) {No downstream $3'$ context};
+
+\draw[natarrow, draw=NatDark] (27.0, -23.6) -- (32.6, -23.6);
+
+% 2. Pretrained structure encoder
+\filldraw[fill=NatSky!45, draw=NatBlue, line width=0.75pt]
+  (32.5, -13.4) -- (55.5, -15.6) -- (55.5, -31.6) -- (32.5, -33.8) -- cycle;
+\node[font=\sffamily\bfseries\fontsize{7.8}{9.1}\selectfont, text=NatNavy] at (44.0, -20.2) {RibonanzaNet};
+\node[font=\sffamily\fontsize{6.9}{8.1}\selectfont, text=NatDark] at (44.0, -24.0) {Pretrained encoder};
+\node[font=\sffamily\bfseries\fontsize{6.7}{7.9}\selectfont, text=NatBlue] at (44.0, -27.5) {Fixed or LoRA};
+
+\draw[line width=0.72pt, draw=NatDark] (55.2, -23.6) -- (57.6, -23.6);
+\draw[natarrow, draw=NatDark] (57.6, -23.6) -- (57.6, -16.4) -- (62.4, -16.4);
+\draw[natarrow, draw=NatDark] (57.6, -23.6) -- (57.6, -33.0) -- (62.4, -33.0);
+
+% 3a. Upper 1D residue stream
+\node[font=\sffamily\bfseries\fontsize{7.1}{8.4}\selectfont, text=NatDark] at (68.0, -11.8) {1D embeddings $H^{(g)}$};
+\foreach \k/\col in {0/NatBlue!75, 1/NatBlue!45, 2/NatBlue!85, 3/NatBlue!30, 4/NatBlue!65, 5/NatBlue!50} {
+  \fill[\col, draw=white, line width=0.35pt] ({63.0 + \k*2.2}, -18.2) rectangle ({65.2 + \k*2.2}, -14.6);
+}
+\draw[natarrow, draw=NatDark] (76.6, -16.4) -- (82.2, -16.4);
+
+\fill[NatSlate] (78.4, -16.4) circle (0.55mm);
+\draw[natarrow, densely dashed, line width=0.62pt, draw=NatSlate] (78.4, -16.4) -- (78.4, -30.5) -- (82.2, -30.5);
+
+\filldraw[fill=NatSoftFill, draw=NatRule, line width=0.6pt, rounded corners=2pt] (82.4, -10.8) rectangle (123.6, -22.2);
+\node[anchor=west, font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont, text=NatNavy] at (84.0, -13.8) {1D rate \& stage MLP};
+\node[anchor=west, font=\sffamily\fontsize{6.9}{8.2}\selectfont, text=NatDark] at (84.0, -18.2) {Log-rates \& weights $W_{gq}$};
+
+% 3b. Lower 2D pair tensor + sparse Top-B selection
+\node[font=\sffamily\bfseries\fontsize{7.1}{8.4}\selectfont, text=NatDark] at (67.8, -26.4) {2D features $P^{(g)}$};
+\foreach \ix in {0,1,2,3} {
+  \foreach \iy in {0,1,2,3} {
+    \pgfmathsetmacro{\shd}{ifthenelse(\ix==\iy, 12, 35 + mod(\ix*17+\iy*29, 55))}
+    \fill[NatBlue!\shd, draw=white, line width=0.3pt] ({65.2 + \ix*2.2}, {-37.4 + \iy*2.2}) rectangle ({67.4 + \ix*2.2}, {-35.2 + \iy*2.2});
+  }
+}
+\draw[natarrow, draw=NatDark] (74.8, -33.6) -- (82.2, -33.6);
+
+\filldraw[fill=NatSoftFill, draw=NatRule, line width=0.6pt, rounded corners=2pt] (82.4, -25.0) rectangle (123.6, -39.6);
+\foreach \bi/\bh in {0/8.4, 1/7.0, 2/5.7, 3/4.4} {
+  \fill[NatNavy!85] ({83.8 + \bi*1.8}, -37.9) rectangle ({85.2 + \bi*1.8}, {-37.9 + \bh});
+}
+\draw[NatSlate, line width=0.55pt] (91.0, -37.9) rectangle (92.4, -35.0);
+\draw[NatCoral, densely dashed, line width=0.7pt] (83.3, -35.0) -- (93.0, -35.0);
+\node[font=\sffamily\fontsize{6.3}{7.4}\selectfont, text=NatCoral] at (88.1, -27.8) {$s_{(J+1)}^{(g)}$};
+
+\node[anchor=west, font=\sffamily\bfseries\fontsize{7.1}{8.4}\selectfont, text=NatNavy] at (93.6, -28.4) {Top-$J$ pair selection};
+\node[anchor=west, font=\sffamily\fontsize{6.8}{8.1}\selectfont, text=NatMuted] at (93.6, -32.4) {Top $J$ non-local pairs};
+\node[anchor=west, font=\sffamily\fontsize{6.8}{8.1}\selectfont, text=NatDark] at (93.6, -36.4) {Cutoff $s_{(J+1)}^{(g)}$, shift $\Delta_m^{(g)}$};
+
+\draw[natarrow, draw=NatDark] (123.6, -16.5) -- (129.0, -16.5);
+\draw[natarrow, draw=NatDark] (123.6, -32.3) -- (129.0, -32.3);
+
+% 4. Ligand z input + 3-state CTMC rate matrix
+\node[draw=NatCoral!70, fill=NatCoralSoft!75, rounded corners=2.5pt, inner xsep=5pt, inner ysep=2.2pt,
+      font=\sffamily\bfseries\fontsize{7.3}{8.5}\selectfont, text=NatCoral] (ligz) at (167.2, -5.8) {Ligand $z$};
+
+\filldraw[fill=white, draw=NatRule, line width=0.65pt, rounded corners=2.5pt] (129.2, -11.6) rectangle (186.5, -38.6);
+\node[anchor=west, font=\sffamily\bfseries\fontsize{7.3}{8.6}\selectfont, text=NatBlack] at (131.2, -15.0) {$3$-state rate matrix $Q_{gq}(x,z)$};
+
+\filldraw[fill=NatSoftFill, draw=NatSlate, line width=0.85pt] (139.0, -26.8) circle (3.3mm);
+\node[font=\sffamily\bfseries\fontsize{8.2}{9.4}\selectfont, text=NatDark] at (139.0, -26.8) {$M$};
+
+\filldraw[fill=NatSky, draw=NatNavy, line width=0.95pt] (158.0, -26.8) circle (3.3mm);
+\node[font=\sffamily\bfseries\fontsize{8.2}{9.4}\selectfont, text=NatNavy] at (158.0, -26.8) {$U$};
+\node[font=\sffamily\fontsize{6.8}{8.0}\selectfont, text=NatNavy] at (158.0, -34.4) {Initial state $p_0 = (1,0,0)^\top$};
+
+\filldraw[fill=NatTealSoft, draw=NatTeal, line width=0.95pt] (176.5, -26.8) circle (3.3mm);
+\node[font=\sffamily\bfseries\fontsize{8.2}{9.4}\selectfont, text=NatTeal] at (176.5, -26.8) {$B$};
+
+\draw[natarrow, line width=0.72pt, draw=NatSlate] (142.8, -25.7) -- (154.2, -25.7);
+\node[font=\sffamily\fontsize{7.2}{8.4}\selectfont, text=NatDark] at (148.5, -23.3) {$d_{gq}$};
+
+\draw[natarrow, line width=0.72pt, draw=NatSlate] (154.2, -27.9) -- (142.8, -27.9);
+\node[font=\sffamily\fontsize{7.2}{8.4}\selectfont, text=NatDark] at (148.5, -30.5) {$c_{gq}$};
+
+\draw[natarrowbold, draw=NatCoral] (161.8, -25.7) -- (172.7, -25.7);
+\node[font=\sffamily\bfseries\fontsize{7.3}{8.6}\selectfont, text=NatCoral] at (167.2, -23.1) {$z a_{gq}$};
+
+\draw[natarrow, line width=0.72pt, draw=NatSlate] (172.7, -27.9) -- (161.8, -27.9);
+\node[font=\sffamily\fontsize{7.2}{8.4}\selectfont, text=NatDark] at (167.2, -30.5) {$b_{gq}$};
+
+\draw[natarrow, densely dashed, line width=0.75pt, draw=NatCoral] (ligz.south) -- (167.2, -20.8);
+
+% 5. Bottom row of Panel a: Time-scaling factor gamma_N -> Ordered propagator -> Competing-risk readout
+\node[draw=NatPurple!65, fill=NatPurpleSoft!75, rounded corners=2.5pt, inner xsep=4.5pt, inner ysep=3.2pt,
+      font=\sffamily\bfseries\fontsize{7.0}{8.3}\selectfont, text=NatPurple] (clkg) at (42.5, -50.8) {Time-scaling factor $\gamma_N$};
+
+\draw[natarrow, densely dashed, draw=NatPurple] (clkg.east) -- (62.4, -50.8);
+
+\filldraw[fill=NatSoftFill, draw=NatNavy!45, line width=0.65pt, rounded corners=2.5pt] (62.6, -45.4) rectangle (137.5, -56.2);
+\node[font=\sffamily\fontsize{7.2}{8.7}\selectfont, text=NatBlack] at (100.0, -50.8)
+  {$p_{\mathrm{pre}}^\top = p_0^\top \prod_{g=1}^{G-1}\prod_{q=1}^{2} \exp\!\big(\gamma_N \Delta\ell_g W_{gq} Q_{gq}(x,z)\big)$};
+
+\draw[natarrow, draw=NatDark] (133.2, -38.6) -- (133.2, -45.4);
+\draw[natarrow, draw=NatDark] (137.5, -50.8) -- (143.3, -50.8);
+
+\filldraw[fill=NatTealSoft!45, draw=NatTeal!70, line width=0.65pt, rounded corners=2.5pt] (143.5, -45.4) rectangle (187.5, -56.2);
+\node[font=\sffamily\fontsize{7.0}{8.3}\selectfont, text=NatDark] at (165.5, -48.5)
+  {Termination ratio $r_a(x) > 0$};
+\node[font=\sffamily\bfseries\fontsize{7.3}{8.6}\selectfont, text=NatTeal] at (165.5, -53.2)
+  {$F = \sum_{a} p_{\mathrm{pre},a}(1 + \gamma_N r_a(x))^{-1}$};
+
+\draw[NatRule, line width=0.5pt] (1.0, -60.0) -- (189.0, -60.0);
+
+% ==============================================================================
+% PANEL b: What terminal readthrough identifies (left)
+% ==============================================================================
+\panellabel{1.0, -65.0}{b}{Discrete Markov states \& non-commuting stage generators}
+
+\node[anchor=west, font=\sffamily\bfseries\fontsize{7.3}{8.6}\selectfont, text=NatDark] at (2.0, -71.2)
+  {Non-commuting rate matrices ($Q_{g1} Q_{g2} \neq Q_{g2} Q_{g1}$):};
+
+\fill[NatSky, rounded corners=1.5pt] (2.0, -80.4) rectangle (45.0, -74.0);
+\node[font=\sffamily\bfseries\fontsize{7.1}{8.3}\selectfont, text=NatNavy] at (23.5, -76.0) {Stage $q=1$: Aptamer folding};
+\node[font=\sffamily\fontsize{6.8}{8.0}\selectfont, text=NatDark] at (23.5, -78.8) {Ligand binding ($U \xrightarrow{z a_{g1}} B$)};
+
+\draw[natarrow, draw=NatDark] (45.6, -77.2) -- (51.0, -77.2);
+
+\fill[NatTealSoft, rounded corners=1.5pt] (51.4, -80.4) rectangle (90.5, -74.0);
+\node[font=\sffamily\bfseries\fontsize{7.1}{8.3}\selectfont, text=NatTeal] at (70.95, -76.0) {Stage $q=2$: Strand invasion};
+\node[font=\sffamily\fontsize{6.8}{8.0}\selectfont, text=NatDark] at (70.95, -78.8) {$3'$ strand displacement of P3};
+
+\node[anchor=west, font=\sffamily\bfseries\fontsize{7.3}{8.6}\selectfont, text=NatDark] at (2.0, -87.4)
+  {Unique kinetic role of each discrete Markov state:};
+
+\filldraw[fill=NatSky, draw=NatNavy, line width=0.75pt] (5.5, -93.6) circle (2.2mm);
+\node[font=\sffamily\bfseries\fontsize{7.2}{8.4}\selectfont, text=NatNavy] at (5.5, -93.6) {$U$};
+\node[anchor=west, font=\sffamily\fontsize{7.0}{8.3}\selectfont, text=NatDark] at (9.5, -93.6)
+  {\textbf{Unbound nascent RNA:} initial state $p_0 = (1,0,0)^\top$};
+
+\filldraw[fill=NatTealSoft, draw=NatTeal, line width=0.75pt] (5.5, -101.0) circle (2.2mm);
+\node[font=\sffamily\bfseries\fontsize{7.2}{8.4}\selectfont, text=NatTeal] at (5.5, -101.0) {$B$};
+\node[anchor=west, font=\sffamily\fontsize{7.0}{8.3}\selectfont, text=NatDark] at (9.5, -101.0)
+  {\textbf{Ligand-bound aptamer:} $U \xrightarrow{z a_{gq}} B$, low ratio $r_B$};
+
+\filldraw[fill=NatSoftFill, draw=NatSlate, line width=0.75pt] (5.5, -108.4) circle (2.2mm);
+\node[font=\sffamily\bfseries\fontsize{7.2}{8.4}\selectfont, text=NatDark] at (5.5, -108.4) {$M$};
+\node[anchor=west, font=\sffamily\fontsize{7.0}{8.3}\selectfont, text=NatDark] at (9.5, -108.4)
+  {\textbf{Alternative fold:} populated at $z=0$ (absent in $2$-state)};
+
+\draw[NatRule, line width=0.5pt] (93.5, -63.0) -- (93.5, -113.5);
+
+% ==============================================================================
+% PANEL c: What terminal readthrough cannot uniquely resolve (right)
+% ==============================================================================
+\panellabel{96.5, -65.0}{c}{Non-identifiable intermediate folding trajectories}
+
+\begin{axis}[
+  paperaxis,
+  at={(106.5mm,-105.5mm)},
+  width=34.0mm,
+  height=28.5mm,
+  xmin=20, xmax=134,
+  ymin=0, ymax=0.92,
+  xtick={20, 80, 134},
+  ytick={0, 0.4, 0.8},
+  title={Intermediate trajectory},
+  title style={font=\sffamily\bfseries\fontsize{7.1}{8.3}\selectfont, text=NatDark, yshift=1pt},
+  xlabel={Prefix length $\ell$ (nt)},
+  ylabel={Bound occupancy $p_B(\ell)$},
+  ylabel style={yshift=-2pt}
+]
+  \addplot[NatCoral, line width=1.1pt, domain=20:134, samples=60] {0.72 * ((x - 20)/114)^0.42};
+  \addplot[NatNavy, line width=1.15pt, domain=20:134, samples=60] {0.72 * ((x - 20)/114)^1.00};
+  \addplot[NatTeal, densely dashed, line width=1.1pt, domain=20:134, samples=60] {0.72 * ((x - 20)/114)^2.25};
+  \addplot[only marks, mark=*, mark size=1.8pt, mark options={fill=NatBlack, draw=NatBlack}] coordinates {(134, 0.72)};
+  \node[anchor=west, font=\sffamily\fontsize{6.6}{7.7}\selectfont, text=NatCoral] at (axis cs:24, 0.78) {$3$ trajectories};
+\end{axis}
+
+\draw[natarrowbold, draw=NatDark] (142.2, -91.2) -- (148.8, -91.2);
+
+\begin{axis}[
+  paperaxis,
+  at={(154.5mm,-105.5mm)},
+  width=33.0mm,
+  height=28.5mm,
+  xmin=0, xmax=1.0,
+  ymin=0, ymax=0.92,
+  xtick={0, 0.5, 1.0},
+  xticklabels={0, 0.5, 1},
+  ytick={0, 0.4, 0.8},
+  yticklabels=\empty,
+  title={Terminal readthrough},
+  title style={font=\sffamily\bfseries\fontsize{7.1}{8.3}\selectfont, text=NatTeal, yshift=1pt},
+  xlabel={Ligand concentration $z$ (mM)}
+]
+  \addplot[NatNavy, line width=1.45pt, domain=0:1.0, samples=60] {0.16 + 0.66 * (1 - exp(-3.4*x))};
+  \addplot[NatCoral, densely dashed, line width=1.05pt, domain=0:1.0, samples=60] {0.16 + 0.66 * (1 - exp(-3.4*x))};
+  \node[anchor=south east, align=right, font=\sffamily\bfseries\fontsize{6.0}{7.2}\selectfont, text=NatNavy]
+    at (axis cs:0.98, 0.06) {Matched rates \& weights\\$\implies$ identical $F(x, z, \gamma_N)$};
+\end{axis}
+
+\end{tikzpicture}
+\end{document}

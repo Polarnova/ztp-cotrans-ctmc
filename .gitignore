@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+_frozen_cache_tmp/
+
+# macOS / OS
+.DS_Store
+
+# Large binary weights, checkpoints, and raw/processed data archives
+*.pt
+*.pth
+*.ckpt
+*.npz
+data/zenodo/
+data/external/
+checkpoints/
+
+# LaTeX build intermediates (keep final .pdf and .tex/.bib/.tsv sources)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+paper/figures_tikz/*.pdf

@@ -1,0 +1,522 @@
+{
+  "status": "ALL_STAGE0_DATA_HYGIENE_ASSERTIONS_PASSED",
+  "elapsed_sec": 3.29,
+  "split_summary": {
+    "u004_u019_inner_train": 16384,
+    "u004_u019_inner_val": 8192,
+    "u004_inner_val_unseen_96nt_rows": 640,
+    "u004_inner_val_unseen_96nt_unique_prefixes": 512,
+    "u004_u019_full_dev": 24576,
+    "u004_u019_outer_test_sealed": 8192,
+    "u017_dev_unmasked": 48,
+    "u017_outer_test_sealed_Bgroup0": 16,
+    "u015_u016_supervised_s3b_ceiling": 786432,
+    "u015_u016_outer_test_sealed": 262144,
+    "union_distinct_sequences": 1065018,
+    "union_unmasked_distinct_sequences_exact": 801835
+  },
+  "cross_library_intersections": {
+    "U004_cap_U015": 32768,
+    "U019_cap_U016": 32768,
+    "U004_cap_U020": 512,
+    "U015_cap_U020": 8192,
+    "U004_cap_U018": 4,
+    "U015_cap_U018": 4,
+    "U017_cap_U018": 2,
+    "U018_cap_U020": 2,
+    "U004_cap_U017": 0,
+    "distinct_union_sequences": 1065018
+  },
+  "zenodo_3level_reconciliations": {
+    "u004_500_0_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u004_500_1_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u004_100_0_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u004_100_1_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u019_500_0_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u019_500_1_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u017_0p00_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u017_0p03_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u017_0p10_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u017_0p31_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u017_1p00_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u017_3p16_stress_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u018_0mM_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u020_0mM_mrg": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u015_0mM_rep1_vs_8_tech_runs": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u015_0mM_rep2_vs_8_tech_runs": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u015_0mM_merged_vs_2_bio_reps": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u015_1mM_rep1_vs_8_tech_runs": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u015_1mM_rep2_vs_8_tech_runs": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u015_1mM_merged_vs_2_bio_reps": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u016_0mM_rep1_vs_8_tech_runs": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u016_0mM_rep2_vs_8_tech_runs": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u016_0mM_merged_vs_2_bio_reps": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u016_1mM_rep1_vs_8_tech_runs": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u016_1mM_rep2_vs_8_tech_runs": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    },
+    "u016_1mM_merged_vs_2_bio_reps": {
+      "bound_mismatches": 0,
+      "unbound_mismatches": 0
+    }
+  },
+  "zenodo_depth_audit": {
+    "u004_500_0_rep1": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 90,
+      "n_lt_500": 1155,
+      "pct_lt_500": 4.7,
+      "median_depth": 2892.0,
+      "max_depth": 98409
+    },
+    "u004_500_0_rep2": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 518,
+      "n_lt_500": 3346,
+      "pct_lt_500": 13.615,
+      "median_depth": 1623.5,
+      "max_depth": 54225
+    },
+    "u004_500_0p031_rep1": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 253,
+      "n_lt_500": 2129,
+      "pct_lt_500": 8.663,
+      "median_depth": 2113.0,
+      "max_depth": 71673
+    },
+    "u004_500_0p100_rep1": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 160,
+      "n_lt_500": 1632,
+      "pct_lt_500": 6.641,
+      "median_depth": 2410.0,
+      "max_depth": 76839
+    },
+    "u004_500_0p316_rep1": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 188,
+      "n_lt_500": 1762,
+      "pct_lt_500": 7.17,
+      "median_depth": 2396.0,
+      "max_depth": 86597
+    },
+    "u004_500_1_rep1": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 115,
+      "n_lt_500": 1368,
+      "pct_lt_500": 5.566,
+      "median_depth": 2684.0,
+      "max_depth": 94744
+    },
+    "u004_500_1_rep2": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 229,
+      "n_lt_500": 2040,
+      "pct_lt_500": 8.301,
+      "median_depth": 2197.0,
+      "max_depth": 75577
+    },
+    "u004_100_0_rep1": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 1636,
+      "n_lt_500": 6766,
+      "pct_lt_500": 27.531,
+      "median_depth": 951.0,
+      "max_depth": 37101
+    },
+    "u004_100_0_rep2": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 999,
+      "n_lt_500": 5190,
+      "pct_lt_500": 21.118,
+      "median_depth": 1165.0,
+      "max_depth": 44105
+    },
+    "u004_100_1_rep1": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 1189,
+      "n_lt_500": 5942,
+      "pct_lt_500": 24.178,
+      "median_depth": 1050.0,
+      "max_depth": 42477
+    },
+    "u004_100_1_rep2": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 645,
+      "n_lt_500": 4218,
+      "pct_lt_500": 17.163,
+      "median_depth": 1354.0,
+      "max_depth": 55880
+    },
+    "u019_500_0_rep1": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 116,
+      "n_lt_500": 2533,
+      "pct_lt_500": 10.307,
+      "median_depth": 1480.0,
+      "max_depth": 46820
+    },
+    "u019_500_0_rep2": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 97,
+      "n_lt_500": 2427,
+      "pct_lt_500": 9.875,
+      "median_depth": 1459.0,
+      "max_depth": 44740
+    },
+    "u019_500_1_rep1": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 106,
+      "n_lt_500": 2537,
+      "pct_lt_500": 10.323,
+      "median_depth": 1442.0,
+      "max_depth": 47061
+    },
+    "u019_500_1_rep2": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 122,
+      "n_lt_500": 2584,
+      "pct_lt_500": 10.514,
+      "median_depth": 1457.0,
+      "max_depth": 49255
+    },
+    "u004_500_3p16_stress": {
+      "n_rows_evaluated": 24576,
+      "n_zero_depth": 0,
+      "n_lt_200": 241,
+      "n_lt_500": 2147,
+      "pct_lt_500": 8.736,
+      "median_depth": 2120.0,
+      "max_depth": 73172
+    },
+    "u015_0mM_rep1": {
+      "n_rows_evaluated": 393216,
+      "n_zero_depth": 2,
+      "n_lt_200": 126775,
+      "n_lt_500": 250819,
+      "pct_lt_500": 63.787,
+      "median_depth": 335.0,
+      "max_depth": 39703
+    },
+    "u015_0mM_rep2": {
+      "n_rows_evaluated": 393216,
+      "n_zero_depth": 1,
+      "n_lt_200": 136765,
+      "n_lt_500": 261590,
+      "pct_lt_500": 66.526,
+      "median_depth": 309.0,
+      "max_depth": 33855
+    },
+    "u015_1mM_rep1": {
+      "n_rows_evaluated": 393216,
+      "n_zero_depth": 0,
+      "n_lt_200": 79381,
+      "n_lt_500": 193031,
+      "pct_lt_500": 49.09,
+      "median_depth": 512.0,
+      "max_depth": 56663
+    },
+    "u015_1mM_rep2": {
+      "n_rows_evaluated": 393216,
+      "n_zero_depth": 3,
+      "n_lt_200": 124738,
+      "n_lt_500": 247937,
+      "pct_lt_500": 63.054,
+      "median_depth": 342.0,
+      "max_depth": 38029
+    },
+    "u016_0mM_rep1": {
+      "n_rows_evaluated": 393216,
+      "n_zero_depth": 0,
+      "n_lt_200": 64840,
+      "n_lt_500": 212489,
+      "pct_lt_500": 54.039,
+      "median_depth": 458.0,
+      "max_depth": 9966
+    },
+    "u016_0mM_rep2": {
+      "n_rows_evaluated": 393216,
+      "n_zero_depth": 0,
+      "n_lt_200": 73375,
+      "n_lt_500": 226255,
+      "pct_lt_500": 57.54,
+      "median_depth": 426.0,
+      "max_depth": 8553
+    },
+    "u016_1mM_rep1": {
+      "n_rows_evaluated": 393216,
+      "n_zero_depth": 0,
+      "n_lt_200": 31264,
+      "n_lt_500": 144165,
+      "pct_lt_500": 36.663,
+      "median_depth": 669.0,
+      "max_depth": 13912
+    },
+    "u016_1mM_rep2": {
+      "n_rows_evaluated": 393216,
+      "n_zero_depth": 0,
+      "n_lt_200": 61910,
+      "n_lt_500": 206577,
+      "pct_lt_500": 52.535,
+      "median_depth": 473.0,
+      "max_depth": 9488
+    }
+  },
+  "chen2013": {
+    "total": 582,
+    "natural": 317,
+    "synthetic": 265,
+    "ts_lt_1_retained_in_log_space": 90,
+    "n_clusters": 304,
+    "n_train": 466,
+    "n_val": 116
+  },
+  "eternabench_rs": {
+    "total": 7228,
+    "by_ligand": {
+      "FMN": {
+        "total": 6402,
+        "train": 5121,
+        "val": 1281
+      },
+      "Theo": {
+        "total": 440,
+        "train": 352,
+        "val": 88
+      },
+      "Trp": {
+        "total": 386,
+        "train": 309,
+        "val": 77
+      }
+    },
+    "n_clusters": 1809,
+    "n_train": 5782,
+    "n_val": 1446
+  },
+  "bushhouse2025": {
+    "facs_loops": 3289,
+    "bulk_constructs_with_fluorescence": 276,
+    "bulk_dose_rows": 2117,
+    "gapped_sequences_ungapped": 46,
+    "alias_mismatches_resolved_by_dual_key": 6,
+    "facs_bulk_identical_sequence_overlap": 3
+  },
+  "strobel2019_shapeseq": {
+    "ZTPRSW_BZCN_0001": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 0 mM ZMP, Replicate 1",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0002": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 0 mM ZMP, Replicate 2",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0003": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 0 mM ZMP, Replicate 3",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0004": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 1 mM ZMP, Replicate 1",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0005": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 1 mM ZMP, Replicate 2",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0006": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 1 mM ZMP, Replicate 3",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0007": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 0 mM ZMP, SSIV RT, Replicate 1",
+      "seq_len": 157,
+      "n_transcript_lengths": 9,
+      "n_valid_lengths_after_88_110_mask": 9
+    },
+    "ZTPRSW_BZCN_0008": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 0 mM ZMP, SSIV RT, Replicate 2",
+      "seq_len": 157,
+      "n_transcript_lengths": 9,
+      "n_valid_lengths_after_88_110_mask": 9
+    },
+    "ZTPRSW_BZCN_0009": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 1 mM ZMP, SSIV RT, Replicate 1",
+      "seq_len": 157,
+      "n_transcript_lengths": 9,
+      "n_valid_lengths_after_88_110_mask": 9
+    },
+    "ZTPRSW_BZCN_0010": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, 1 mM ZMP, SSIV RT, Replicate 2",
+      "seq_len": 157,
+      "n_transcript_lengths": 9,
+      "n_valid_lengths_after_88_110_mask": 9
+    },
+    "ZTPRSW_BZCN_0011": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, Equilibrium Refolded, 0 mM ZMP, Replicate 1",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0012": {
+      "name": "pfl ZTP Riboswitch, C. beijerinckii, Equilibrium Refolded, 1 mM ZMP, Replicate 1",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0013": {
+      "name": "pfl ZTP Riboswitch, PK4 Mutant, 0 mM ZMP, Replicate 1",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0014": {
+      "name": "pfl ZTP Riboswitch, PK4 Mutant, 1 mM ZMP, Replicate 1",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0015": {
+      "name": "pfl ZTP Riboswitch, PK5 Mutant, 0 mM ZMP, Replicate 1",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    },
+    "ZTPRSW_BZCN_0016": {
+      "name": "pfl ZTP Riboswitch, PK5 Mutant, 1 mM ZMP, Replicate 1",
+      "seq_len": 132,
+      "n_transcript_lengths": 103,
+      "n_valid_lengths_after_88_110_mask": 101
+    }
+  },
+  "processed_artifacts": {
+    "bushhouse2025_sealed.npz": {
+      "size_mb": 0.273,
+      "sha256": "77af4444a0591dcc8b46cf359bb4494098c038b1fd2050b3daff5824da34d9a5"
+    },
+    "chen2013_cleaned.npz": {
+      "size_mb": 0.031,
+      "sha256": "5609b1f4aac55317fc0374cb2bc698ab6665d75ad40d769633dd73c954fe215c"
+    },
+    "eternabench_rs_cleaned.npz": {
+      "size_mb": 0.374,
+      "sha256": "1cf87b139a7bf3d14d96e58899ea51a8911be98e5ac6dc2167cf7d154e66cbd4"
+    },
+    "strobel2019_shapeseq.npz": {
+      "size_mb": 0.384,
+      "sha256": "be2895c35af0aa6bad8e64a713ddc5b50bfee1fad8a3f8313d6ff8885e6d333b"
+    },
+    "tec_aux_sublibraries_dev_sealed.npz": {
+      "size_mb": 0.413,
+      "sha256": "1e95ab5ecc0acb127f5bef10ebe2b9886ce9a22151cc0ecdf2cf9ca90ab772af"
+    },
+    "tec_u004_u019_dev_sealed.npz": {
+      "size_mb": 2.226,
+      "sha256": "51254ff25ab9e391354586292f9b6e9fa47ebb1e13918163438e5fce24052b6e"
+    },
+    "tec_u015_u016_dev_sealed.npz": {
+      "size_mb": 12.989,
+      "sha256": "562f78d8c5db765bb1c7b417ee2ddf24bb7b9ec6d14c3cd9b0f5925ad84d9d27"
+    }
+  }
+}

@@ -1,0 +1,144 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{nature_style.tex}
+
+% Unified semantic bar palette across ALL panels & figures:
+% - NatNavy      : Our prefix kinetic model (all variants)
+% - NatBlue!48   : Kinetic-decoder ablations / endpoint-only kinetic interpolations
+% - NatSlate!70  : Fixed 15-position baselines
+% - NatCoral!72  : Full-length static models
+
+% Collision-proof aligned horizontal bar helper:
+% #1=o_x(mm), #2=y(mm), #3=scale(mm/pp), #4=plot_w(mm), #5=label_w(mm), #6=label, #7=val_num, #8=val_str, #9=color
+\newcommand{\hbarclean}[9]{%
+  \node[anchor=east, inner sep=0pt, font=\sffamily\fontsize{7.0}{8.2}\selectfont, text=NatDark]
+    at ({#1 + #5 - 1.5}, {#2}) {#6};
+  \pgfmathsetmacro{\bw}{#3 * #7}
+  \fill[#9, rounded corners=0.5pt] ({#1 + #5}, {#2 - 1.42}) rectangle ({#1 + #5 + \bw}, {#2 + 1.42});
+  \draw[NatRule!75, densely dotted, line width=0.45pt] ({#1 + #5 + 0.6 + \bw}, {#2}) -- ({#1 + #5 + #4 + 0.8}, {#2});
+  \node[anchor=east, inner sep=0pt, font=\sffamily\fontsize{7.0}{8.2}\selectfont, text=NatDark]
+    at ({#1 + #5 + #4 + 8.4}, {#2}) {#8};
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+
+% Pure white 190 x 121 mm canvas (strictly aligned 2x2 grid!)
+\path[use as bounding box] (0, 0) rectangle (190, -121);
+\fill[white] (0, 0) rectangle (190, -121);
+
+% ==============================================================================
+% PANEL a: Primary benchmark when all conditions are observed (top-left)
+% Axis spine at x = 33.0 mm, plot_w = 45.0 mm (0..15 at 3.0 mm/pp -> ends at 78.0 mm, numbers at 86.4 mm)
+% ==============================================================================
+\panellabel{1.0, -4.2}{a}{Primary benchmark (all $7$ conditions observed)}
+
+\draw[NatTeal, densely dotted, line width=0.95pt] (29.5, -9.2) -- (33.0, -9.2);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.5}{7.7}\selectfont, text=NatTeal] at (33.7, -9.2) {Rep.\ floor ($1.33\text{ pp}$)};
+\draw[NatCoral, densely dashed, line width=0.85pt] (59.5, -9.2) -- (63.0, -9.2);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.5}{7.7}\selectfont, text=NatCoral] at (63.7, -9.2) {No-NTP floor ($10.2\text{ pp}$)};
+
+\draw[NatTeal, densely dotted, line width=0.9pt]  ({33.0 + 3.0*1.33},  -11.6) -- ({33.0 + 3.0*1.33},  -47.8);
+\draw[NatCoral, densely dashed, line width=0.8pt] ({33.0 + 3.0*10.18}, -11.6) -- ({33.0 + 3.0*10.18}, -47.8);
+
+\hbarclean{0}{-14.0}{3.0}{45.0}{33.0}{$15$-pos.\ MLP*}{2.958}{2.96}{NatSlate!70}
+\hbarclean{0}{-18.5}{3.0}{45.0}{33.0}{\textbf{Prefix CTMC ($5$-seed)}}{4.284}{\textbf{\textcolor{NatNavy}{4.28}}}{NatNavy}
+\hbarclean{0}{-23.0}{3.0}{45.0}{33.0}{\textbf{Prefix CTMC (LoRA)}}{4.825}{\textbf{\textcolor{NatNavy}{4.83}}}{NatNavy}
+\hbarclean{0}{-27.5}{3.0}{45.0}{33.0}{\textbf{Prefix CTMC (fixed)}}{5.210}{\textbf{\textcolor{NatNavy}{5.21}}}{NatNavy}
+\hbarclean{0}{-32.0}{3.0}{45.0}{33.0}{$15$-pos.\ pairwise*}{7.381}{7.38}{NatSlate!70}
+\hbarclean{0}{-36.5}{3.0}{45.0}{33.0}{Full-length + offset}{10.419}{10.4}{NatCoral!72}
+\hbarclean{0}{-41.0}{3.0}{45.0}{33.0}{Full-length equil.}{12.934}{12.9}{NatCoral!72}
+\hbarclean{0}{-45.5}{3.0}{45.0}{33.0}{Full-length + MLP}{14.365}{14.4}{NatCoral!72}
+
+\draw[NatDark, line width=0.55pt] (33.0, -11.6) -- (33.0, -47.8) -- (78.0, -47.8);
+\foreach \tv in {0, 5, 10, 15} {
+  \draw[NatDark, line width=0.5pt] ({33.0 + 3.0*\tv}, -47.8) -- ({33.0 + 3.0*\tv}, -48.7);
+  \node[anchor=north, font=\sffamily\fontsize{7.0}{8.1}\selectfont, text=NatDark] at ({33.0 + 3.0*\tv}, -48.9) {\tv};
+}
+\node[font=\sffamily\fontsize{7.4}{8.6}\selectfont, text=NatDark] at (55.5, -55.0) {Boundary-condition RMSE (pp)};
+
+% ==============================================================================
+% PANEL b: Withheld intermediate ZMP concentrations (top-right)
+% Axis spine at x = 130.0 mm, plot_w = 45.0 mm (0..15 at 3.0 mm/pp -> ends at 175.0 mm, numbers at 183.4 mm)
+% ==============================================================================
+\panellabel{97.0, -4.2}{b}{Withheld intermediate ZMP ($31.6\text{--}316\,\mu\mathrm{M}$)}
+
+\node[anchor=west, font=\sffamily\fontsize{6.8}{8.0}\selectfont, text=NatMuted]
+  at (130.0, -9.2) {Trained on $\{0, 1\}\,\mathrm{mM}$ boundary conditions};
+
+\hbarclean{97}{-14.0}{3.0}{45.0}{33.0}{MLP* (linear-$z$)}{3.773}{3.77}{NatSlate!70}
+\hbarclean{97}{-18.5}{3.0}{45.0}{33.0}{\textbf{Prefix CTMC}}{4.911}{\textbf{\textcolor{NatNavy}{4.91}}}{NatNavy}
+\hbarclean{97}{-23.0}{3.0}{45.0}{33.0}{MLP* (logit interp.)}{4.933}{4.93}{NatSlate!70}
+\hbarclean{97}{-27.5}{3.0}{45.0}{33.0}{CTMC (linear-$z$)}{5.258}{5.26}{NatBlue!48}
+\hbarclean{97}{-32.0}{3.0}{45.0}{33.0}{CTMC (logit interp.)}{6.434}{6.43}{NatBlue!48}
+\hbarclean{97}{-36.5}{3.0}{45.0}{33.0}{Full-length equil.}{7.755}{7.76}{NatCoral!72}
+\hbarclean{97}{-41.0}{3.0}{45.0}{33.0}{$15$-pos.\ MLP* (no interp.)}{9.212}{9.21}{NatSlate!70}
+\hbarclean{97}{-45.5}{3.0}{45.0}{33.0}{Full-length + MLP}{12.016}{12.0}{NatCoral!72}
+
+\draw[NatDark, line width=0.55pt] (130.0, -11.6) -- (130.0, -47.8) -- (175.0, -47.8);
+\foreach \tv in {0, 5, 10, 15} {
+  \draw[NatDark, line width=0.5pt] ({130.0 + 3.0*\tv}, -47.8) -- ({130.0 + 3.0*\tv}, -48.7);
+  \node[anchor=north, font=\sffamily\fontsize{7.0}{8.1}\selectfont, text=NatDark] at ({130.0 + 3.0*\tv}, -48.9) {\tv};
+}
+\node[font=\sffamily\fontsize{7.4}{8.6}\selectfont, text=NatDark] at (152.5, -55.0) {Unseen concentration RMSE (pp)};
+
+\draw[NatRule, line width=0.5pt] (1.0, -58.8) -- (189.0, -58.8);
+
+% ==============================================================================
+% PANEL c: CTMC generator topology selection (bottom-left)
+% ==============================================================================
+\panellabel{1.0, -63.8}{c}{Ablation of Markov state count ($K$)}
+
+\begin{axis}[
+  paperaxis,
+  at={(16.5mm,-102.5mm)},
+  width=61.5mm,
+  height=32.5mm,
+  xmin=-0.45, xmax=3.45,
+  ymin=4.2, ymax=7.25,
+  xtick={0, 1, 2, 3},
+  xticklabels={$2$-state irrev., $2$-state rev., $\mathbf{3}$\textbf{-state}, $4$-state},
+  xticklabel style={font=\sffamily\fontsize{6.6}{7.8}\selectfont},
+  ytick={4.5, 5.5, 6.5},
+  xlabel={CTMC state-transition scheme},
+  ylabel={$7$-condition RMSE (pp)}
+]
+  \addplot[NatSlate, line width=1.0pt] coordinates {(0, 6.173) (1, 6.534) (2, 4.864) (3, 6.020)};
+  \addplot[only marks, mark=*, mark size=2.2pt, mark options={fill=white, draw=NatSlate, line width=0.9pt}]
+    coordinates {(0, 6.173) (1, 6.534) (3, 6.020)};
+  \addplot[only marks, mark=*, mark size=2.8pt, mark options={fill=NatNavy, draw=NatNavy}]
+    coordinates {(2, 4.864)};
+
+  \node[anchor=south, font=\sffamily\fontsize{7.1}{8.3}\selectfont, text=NatDark] at (axis cs:0, 6.28) {6.17};
+  \node[anchor=south, font=\sffamily\fontsize{7.1}{8.3}\selectfont, text=NatDark] at (axis cs:1, 6.64) {6.53};
+  \node[anchor=north, font=\sffamily\bfseries\fontsize{7.4}{8.6}\selectfont, text=NatNavy] at (axis cs:2, 4.70) {4.86};
+  \node[anchor=south, font=\sffamily\fontsize{7.1}{8.3}\selectfont, text=NatDark] at (axis cs:3, 6.13) {6.02};
+\end{axis}
+\node[font=\sffamily\fontsize{6.8}{8.0}\selectfont, text=NatMuted] at (47.2, -117.8)
+  {Zero-ligand two-speed RMSE: $6.56\text{ pp}$ ($2$-state) $\to \mathbf{5.19\text{ pp}}$ ($3$-state)};
+
+% ==============================================================================
+% PANEL d: Synthesis-order ablations (bottom-right)
+% EXACT SAME axis spine x = 130.0 mm, plot_w = 45.0 mm (0..20 at 2.25 mm/pp -> ends at 175.0 mm, numbers at 183.4 mm!)
+% ==============================================================================
+\panellabel{97.0, -63.8}{d}{Ablation of $5'\to 3'$ synthesis order}
+
+\hbarclean{97}{-72.0}{2.25}{45.0}{33.0}{\textbf{$5'\to 3'$ ordered}}{4.864}{\textbf{\textcolor{NatNavy}{4.86}}}{NatNavy}
+\hbarclean{97}{-77.5}{2.25}{45.0}{33.0}{Time-averaged $\exp$}{12.848}{12.8}{NatBlue!48}
+\hbarclean{97}{-83.0}{2.25}{45.0}{33.0}{Fixed $3'\to 5'$}{17.724}{17.7}{NatBlue!48}
+
+\draw[NatRule, densely dashed, line width=0.55pt] (101.0, -86.8) -- (183.5, -86.8);
+\node[anchor=west, font=\sffamily\fontsize{6.6}{7.7}\selectfont, text=NatMuted] at (130.0, -90.0) {Retrained controls ($J=8$ pairs):};
+
+\hbarclean{97}{-94.2}{2.25}{45.0}{33.0}{\textbf{$5'\to 3'$ ordered}}{5.209}{\textbf{\textcolor{NatNavy}{5.21}}}{NatNavy}
+\hbarclean{97}{-99.0}{2.25}{45.0}{33.0}{Retrained $3'\to 5'$}{5.430}{5.43}{NatBlue!48}
+\hbarclean{97}{-103.8}{2.25}{45.0}{33.0}{Single-step CTMC}{5.735}{5.74}{NatBlue!48}
+
+\draw[NatDark, line width=0.55pt] (130.0, -69.4) -- (130.0, -105.8) -- (175.0, -105.8);
+\foreach \tv in {0, 5, 10, 15, 20} {
+  \draw[NatDark, line width=0.5pt] ({130.0 + 2.25*\tv}, -105.8) -- ({130.0 + 2.25*\tv}, -106.7);
+  \node[anchor=north, font=\sffamily\fontsize{7.0}{8.1}\selectfont, text=NatDark] at ({130.0 + 2.25*\tv}, -106.9) {\tv};
+}
+\node[font=\sffamily\fontsize{7.4}{8.6}\selectfont, text=NatDark] at (152.5, -114.8) {$7$-condition RMSE (pp)};
+
+\end{tikzpicture}
+\end{document}

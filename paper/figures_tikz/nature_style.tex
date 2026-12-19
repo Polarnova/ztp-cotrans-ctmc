@@ -1,0 +1,85 @@
+% Shared Nature Research Article TikZ & PGFPlots Style Preamble
+% Pure white background, Helvetica (TeX Gyre Heros) + sansmath, colorblind-safe muted palette
+\usepackage{fix-cm}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{sansmath}
+\sansmath
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,fit,shapes.geometric,decorations.pathreplacing}
+
+% Refined Nature-style sleek arrowheads (never chunky oversized triangles)
+\tikzset{
+  >={Stealth[length=1.55mm, width=1.08mm, inset=0.20mm]},
+  natarrow/.style={-{Stealth[length=1.55mm, width=1.08mm, inset=0.20mm]}, line width=0.72pt, rounded corners=1.3pt},
+  natarrowbold/.style={-{Stealth[length=1.68mm, width=1.16mm, inset=0.22mm]}, line width=0.88pt, rounded corners=1.3pt},
+  natdarrow/.style={{Stealth[length=1.20mm, width=0.86mm, inset=0.16mm]}-{Stealth[length=1.20mm, width=0.86mm, inset=0.16mm]}, line width=0.62pt}
+}
+
+% Colorblind-safe Nature / NPG muted scientific palette
+\definecolor{NatBlack}{HTML}{111827}
+\definecolor{NatDark}{HTML}{1F2937}
+\definecolor{NatMuted}{HTML}{4B5563}
+\definecolor{NatSlate}{HTML}{64748B}
+\definecolor{NatSilver}{HTML}{94A3B8}
+\definecolor{NatRule}{HTML}{CBD5E1}
+\definecolor{NatSoftFill}{HTML}{F8FAFC}
+
+\definecolor{NatNavy}{HTML}{1B4F72}
+\definecolor{NatBlue}{HTML}{2874A6}
+\definecolor{NatSky}{HTML}{D6EAF8}
+
+\definecolor{NatTeal}{HTML}{117A65}
+\definecolor{NatTealSoft}{HTML}{D1F2EB}
+
+\definecolor{NatCoral}{HTML}{C0392B}
+\definecolor{NatCoralMed}{HTML}{E59866}
+\definecolor{NatCoralSoft}{HTML}{FADBD8}
+
+\definecolor{NatAmber}{HTML}{CA6F1E}
+\definecolor{NatAmberSoft}{HTML}{FDEBD0}
+
+\definecolor{NatPurple}{HTML}{6C3483}
+\definecolor{NatPurpleSoft}{HTML}{EBDEF0}
+
+% Standard Nature open L-axis style
+\pgfplotsset{
+  natureaxis/.style={
+    axis lines*=left,
+    axis line style={draw=NatDark, line width=0.6pt},
+    tick style={draw=NatDark, line width=0.55pt},
+    tick align=outside,
+    major tick length=2.3pt,
+    label style={font=\sffamily\fontsize{8.0}{9.5}\selectfont, text=NatDark},
+    tick label style={font=\sffamily\fontsize{7.4}{8.8}\selectfont, text=NatDark},
+    title style={font=\sffamily\bfseries\fontsize{8.2}{9.8}\selectfont, text=NatBlack, yshift=1pt},
+    every axis legend/.append style={
+      draw=none,
+      fill=none,
+      font=\sffamily\fontsize{7.3}{8.6}\selectfont,
+      text=NatDark,
+      cells={anchor=west}
+    }
+  },
+  paperaxis/.style={
+    natureaxis,
+    scale only axis,
+    anchor=south west,
+    enlargelimits=false,
+    scaled ticks=false,
+    grid=none
+  }
+}
+
+% Standard Nature bold lowercase panel letter + concise header (shared typographic baseline)
+\newcommand{\panellabel}[3]{%
+  \node[anchor=base west, inner sep=0pt, font=\sffamily\bfseries\fontsize{11.5}{13}\selectfont, text=NatBlack] at (#1) {#2};
+  \node[anchor=base west, inner sep=0pt, font=\sffamily\bfseries\fontsize{8.6}{10.2}\selectfont, text=NatDark] at ($(#1)+(0.44cm,0cm)$) {#3};
+}

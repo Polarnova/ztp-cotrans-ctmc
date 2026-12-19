@@ -1,0 +1,180 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{nature_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+
+% Pure white 190 x 124 mm canvas (clean 2x2 grid!)
+\path[use as bounding box] (0, 0) rectangle (190, -124);
+\fill[white] (0, 0) rectangle (190, -124);
+
+% ==============================================================================
+% PANEL a: Pretraining overcomes the 15-site coordinate shortcut (top-left)
+% ==============================================================================
+\panellabel{1.0, -4.2}{a}{Pretraining ablation across unseen mutations}
+
+% Legend above Panel a
+\fill[NatCoral!72] (22.0, -10.8) rectangle (24.6, -8.8);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.8}{8.0}\selectfont, text=NatDark] at (25.4, -9.8) {No pretraining};
+\fill[NatNavy] (50.0, -10.8) rectangle (52.6, -8.8);
+\node[anchor=west, inner sep=0pt, font=\sffamily\bfseries\fontsize{6.8}{8.0}\selectfont, text=NatNavy] at (53.4, -9.8) {Pretrained (LoRA)};
+
+% Zero vertical line at x = 44.0 mm
+\draw[NatRule, line width=0.55pt] (44.0, -13.0) -- (44.0, -48.5);
+
+% Helper for paired bar row in Panel a: \scrow{y}{label}{v_scr}{s_scr}{v_pre}{s_pre}
+\newcommand{\scrow}[6]{%
+  \node[anchor=east, inner sep=0pt, font=\sffamily\fontsize{7.0}{8.2}\selectfont, text=NatDark] at (30.5, {#1}) {#2};
+  \pgfmathsetmacro{\xs}{44.0 + 46.0*(#3)}
+  \pgfmathsetmacro{\xp}{44.0 + 46.0*(#5)}
+  \fill[NatCoral!72, rounded corners=0.5pt] (44.0, {#1 + 0.3}) rectangle (\xs, {#1 + 2.5});
+  \fill[NatNavy, rounded corners=0.5pt]     (44.0, {#1 - 2.5}) rectangle (\xp, {#1 - 0.3});
+  \node[anchor=east, inner sep=0pt, font=\sffamily\fontsize{6.8}{8.0}\selectfont, text=NatMuted] at (90.5, {#1 + 1.4}) {#4};
+  \node[anchor=east, inner sep=0pt, font=\sffamily\bfseries\fontsize{6.9}{8.1}\selectfont, text=NatNavy] at (90.5, {#1 - 1.4}) {#6};
+}
+
+\scrow{-17.2}{P2-loop effect ($\rho$)}{-0.146}{$-0.15$}{0.245}{$+0.25$}
+\scrow{-26.2}{$4$-nt variants ($\rho$)}{0.014}{$+0.01$}{0.520}{$+0.52$}
+\scrow{-35.2}{Live-cell ($7$ families, $\rho$)}{0.032}{$+0.03$}{0.442}{$+0.44$}
+\scrow{-44.2}{3D contacts (AUROC)}{0.580}{$0.58$}{0.664}{$0.66$}
+
+\draw[NatDark, line width=0.55pt] (32.5, -48.5) -- (78.5, -48.5);
+\foreach \tv/\tl in {-0.2/$-0.2$, 0/$0$, 0.25/$0.25$, 0.5/$0.5$, 0.7/$0.7$} {
+  \pgfmathsetmacro{\tx}{44.0 + 46.0*\tv}
+  \draw[NatDark, line width=0.5pt] (\tx, -48.5) -- (\tx, -49.4);
+  \node[anchor=north, font=\sffamily\fontsize{6.8}{7.9}\selectfont, text=NatDark] at (\tx, -49.6) {\tl};
+}
+\node[font=\sffamily\fontsize{7.3}{8.5}\selectfont, text=NatDark] at (55.5, -55.8) {Transfer metric (Spearman $\rho$ or contact AUROC)};
+
+% ==============================================================================
+% PANEL b: First-order multi-library scaling across 524k sequences (top-right)
+% ==============================================================================
+\panellabel{97.0, -4.2}{b}{Sample-size scaling ($524{,}000$ loop \& deletion variants)}
+
+\draw[NatSlate, densely dashed, line width=1.0pt] (109.5, -9.8) -- (114.5, -9.8);
+\filldraw[fill=white, draw=NatSlate, line width=0.8pt] (112.0, -9.8) circle (0.75mm);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.7}{7.9}\selectfont, text=NatDark] at (115.3, -9.8) {Fixed encoder};
+
+\draw[NatNavy, line width=1.2pt] (135.5, -9.8) -- (140.5, -9.8);
+\fill[NatNavy] (138.0, -9.8) circle (0.8mm);
+\node[anchor=west, inner sep=0pt, font=\sffamily\bfseries\fontsize{6.7}{7.9}\selectfont, text=NatNavy] at (141.3, -9.8) {Rank-$4$ LoRA};
+
+\draw[NatTeal, densely dotted, line width=0.95pt] (161.5, -9.8) -- (165.5, -9.8);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.6}{7.8}\selectfont, text=NatTeal] at (166.2, -9.8) {Rep.\ floor ($3.29\text{ pp}$)};
+
+\begin{axis}[
+  paperaxis,
+  at={(111.0mm,-48.5mm)},
+  width=74.0mm,
+  height=35.5mm,
+  xmin=-0.4, xmax=8.4,
+  ymin=2.5, ymax=19.2,
+  xtick={0, 2, 3.585, 5.585, 7, 8},
+  xticklabels={2k, 8k, 25k, 98k, 262k, 524k},
+  ytick={4, 8, 12, 16},
+  xlabel={Training set size $n_{\mathrm{train}}$},
+  ylabel={Readthrough RMSE (pp)}
+]
+  \draw[NatTeal, densely dotted, line width=0.95pt] (axis cs:-0.4, 3.287) -- (axis cs:8.4, 3.287);
+
+  \addplot[NatSlate, densely dashed, line width=1.05pt, mark=*, mark size=1.9pt,
+           mark options={fill=white, draw=NatSlate, line width=0.85pt, solid}]
+    table[x=x_log2, y=rmse] {data/fig5_scaling_frozen.tsv};
+
+  \addplot[NatNavy, line width=1.35pt, mark=*, mark size=2.0pt,
+           mark options={fill=NatNavy, draw=NatNavy}]
+    table[x=x_log2, y=rmse] {data/fig5_scaling_lora.tsv};
+\end{axis}
+
+\draw[NatRule, line width=0.5pt] (1.0, -59.8) -- (189.0, -59.8);
+
+% ==============================================================================
+% PANEL c: Second-order deletion x loop interaction I_j scaling (bottom-left)
+% ==============================================================================
+\panellabel{1.0, -64.8}{c}{Long-range deletion $\times$ P2-loop epistasis}
+
+\draw[NatSlate, densely dashed, line width=0.95pt] (8.0, -70.4) -- (12.0, -70.4);
+\filldraw[fill=white, draw=NatSlate, line width=0.8pt] (10.0, -70.4) circle (0.7mm);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.6}{7.7}\selectfont, text=NatDark] at (12.8, -70.4) {Fixed};
+
+\draw[NatBlue, line width=1.0pt] (26.0, -70.4) -- (30.0, -70.4);
+\filldraw[fill=white, draw=NatBlue, line width=0.8pt] (27.3, -71.1) rectangle (28.7, -69.7);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.6}{7.7}\selectfont, text=NatBlue] at (30.8, -70.4) {LoRA};
+
+\draw[NatNavy, line width=1.25pt] (40.5, -70.4) -- (44.5, -70.4);
+\fill[NatNavy] (42.5, -70.4) circle (0.75mm);
+\node[anchor=west, inner sep=0pt, font=\sffamily\bfseries\fontsize{6.5}{7.6}\selectfont, text=NatNavy] at (45.2, -70.4) {$120$-nt $p_g$ readout};
+
+\draw[NatCoral, densely dashed, line width=0.85pt] (69.5, -70.4) -- (73.5, -70.4);
+\node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{6.5}{7.6}\selectfont, text=NatCoral] at (74.2, -70.4) {Zero epistasis ($6.75$)};
+
+\begin{axis}[
+  paperaxis,
+  at={(15.0mm,-110.5mm)},
+  width=73.0mm,
+  height=36.5mm,
+  xmin=-0.4, xmax=8.4,
+  ymin=6.00, ymax=9.05,
+  xtick={0, 2, 3.585, 5.585, 7, 8},
+  xticklabels={2k, 8k, 25k, 98k, 262k, 524k},
+  ytick={6.2, 6.8, 7.4, 8.0, 8.6},
+  xlabel={Training set size $n_{\mathrm{train}}$},
+  ylabel={Interaction RMSE (pp)}
+]
+  \fill[NatTealSoft!55] (axis cs:-0.4, 6.00) rectangle (axis cs:8.4, 6.199);
+  \draw[NatTeal, densely dotted, line width=0.95pt] (axis cs:-0.4, 6.199) -- (axis cs:8.4, 6.199);
+  \node[anchor=south west, font=\sffamily\bfseries\fontsize{6.3}{7.4}\selectfont, text=NatTeal]
+    at (axis cs:-0.2, 6.21) {Replicate noise floor $6.20\text{ pp}$};
+
+  \draw[NatCoral, densely dashed, line width=0.85pt] (axis cs:-0.4, 6.7502) -- (axis cs:8.4, 6.7502);
+
+  \addplot[NatSlate, densely dashed, line width=1.0pt, mark=*, mark size=1.8pt,
+           mark options={fill=white, draw=NatSlate, line width=0.8pt, solid}]
+    table[x=x_log2, y=ij_rmse] {data/fig5_scaling_frozen.tsv};
+
+  \addplot[NatBlue, line width=1.05pt, mark=square*, mark size=1.65pt,
+           mark options={fill=white, draw=NatBlue, line width=0.8pt}]
+    table[x=x_log2, y=ij_rmse] {data/fig5_scaling_lora.tsv};
+
+  \addplot[NatNavy, line width=1.35pt, mark=*, mark size=2.0pt,
+           mark options={fill=NatNavy, draw=NatNavy}]
+    table[x=x_log2, y=occ_rmse] {data/fig5_scaling_lora.tsv};
+\end{axis}
+
+% ==============================================================================
+% PANEL d: Five-seed macroscopic stability vs microscopic non-identifiability
+% ==============================================================================
+\panellabel{97.0, -64.8}{d}{Terminal reproducibility vs.\ trajectory non-identifiability}
+
+\node[anchor=west, font=\sffamily\fontsize{6.8}{8.0}\selectfont, text=NatMuted]
+  at (133.0, -70.4) {Pairwise agreement across $5$ random seeds};
+
+\newcommand{\seedbar}[5]{%
+  \node[anchor=east, inner sep=0pt, font=\sffamily\fontsize{7.0}{8.2}\selectfont, text=NatDark]
+    at (131.6, {#1}) {#2};
+  \pgfmathsetmacro{\bw}{44.0 * (#3)}
+  \fill[#5, rounded corners=0.6pt] (133.0, {#1 - 1.55}) rectangle ({133.0 + \bw}, {#1 + 1.55});
+  \draw[NatRule!75, densely dotted, line width=0.45pt] ({133.6 + \bw}, {#1}) -- (178.2, {#1});
+  \node[anchor=east, inner sep=0pt, font=\sffamily\fontsize{7.1}{8.3}\selectfont, text=NatDark]
+    at (187.5, {#1}) {#4};
+}
+
+\seedbar{-76.2}{\textbf{Terminal $F$}}{0.988}{\textbf{\textcolor{NatNavy}{0.99}}}{NatNavy}
+\seedbar{-82.8}{\textbf{Bound occupancy $p_{\mathrm{pre},B}$}}{0.967}{\textbf{\textcolor{NatNavy}{0.97}}}{NatNavy}
+\seedbar{-89.4}{\textbf{Switching change $\Delta S$}}{0.942}{\textbf{\textcolor{NatNavy}{0.94}}}{NatNavy}
+\seedbar{-96.0}{\textbf{Prefix-interval $\Delta S$}}{0.821}{\textbf{\textcolor{NatNavy}{0.82}}}{NatNavy}
+\draw[NatRule, densely dashed, line width=0.55pt] (100.0, -100.8) -- (187.5, -100.8);
+\seedbar{-105.6}{Zero-ligand $p_{\mathrm{pre},M}$}{0.555}{\textbf{\textcolor{NatCoral}{0.56}}}{NatCoral!72}
+
+\draw[NatDark, line width=0.55pt] (133.0, -73.2) -- (133.0, -110.5) -- (177.0, -110.5);
+\foreach \tv/\tl in {0/0, 0.5/0.5, 1.0/1.0} {
+  \pgfmathsetmacro{\tx}{133.0 + 44.0*\tv}
+  \draw[NatDark, line width=0.5pt] (\tx, -110.5) -- (\tx, -111.4);
+  \node[anchor=north, font=\sffamily\fontsize{7.0}{8.1}\selectfont, text=NatDark] at (\tx, -111.6) {\tl};
+}
+\node[font=\sffamily\fontsize{7.4}{8.6}\selectfont, text=NatDark] at (155.0, -117.8) {Inter-seed Pearson correlation $r$};
+\node[font=\sffamily\fontsize{6.7}{7.9}\selectfont, text=NatMuted] at (155.0, -121.4)
+  {$63\%$ of $\Delta S$ attributed to $100\text{--}120\text{ nt}$ invasion window};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,53 @@
+{
+  "status": "ALL_12_AUDITED_STAGE0_TESTS_PASSED",
+  "elapsed_sec": 68.95,
+  "tests": {
+    "device": "cuda",
+    "T1_backbone_opm_lora_and_determinism": {
+      "opm_fp64_fwd_max_err": 1.5543122344752192e-15,
+      "opm_fp64_grad_max_err": 2.7000623958883807e-13,
+      "fp32_raw_vs_wrapper_R_diff": 1.1324882507324219e-06,
+      "fp32_raw_vs_wrapper_P_diff": 0.0002002716064453125,
+      "lora_step0_vs_frozen_diff": 0.0,
+      "frozen_in_train_mode_stochastic_diff": 0.0
+    },
+    "T2_zeroshot_ribonanza_vs_strobel2019_shape": {
+      "spearman_2a3_vs_equilibrium_shape": 0.612,
+      "spearman_2a3_vs_cotrans_full_shape": 0.5014
+    },
+    "T3_safe_phi1": {
+      "passed_including_neg_1e200": true
+    },
+    "T4_T5_stage_weights_and_k2_exact_mexp": {
+      "partition_err_incl_1e_neg17": 0.0,
+      "k2_vs_exact_Q10_zero_matrix_exp_diff": 2.7755575615628914e-16
+    },
+    "T6_T7_noncomm_stiff_and_polarity": {
+      "noncommuting_gap": 0.17204,
+      "commuting_control_gap": 2.7755575615628914e-17,
+      "stiff_2e6_row_sum_err": 0.0
+    },
+    "T8_gradchecks": {
+      "passed_all_incl_overflow_clamp": true
+    },
+    "T9_prefix_causality": {
+      "all100_suffix_rate_max_diff": 0.0,
+      "all100_suffix_u_traj_max_diff": 0.0,
+      "full_9layer_future_grad_max": 0.0,
+      "full_9layer_past_grad_max": 0.00317325908690691
+    },
+    "T10_T11_dedup_dummy_l1_hard_and_b0": {
+      "fp64_dedup_pred_err": 3.3306690738754696e-16,
+      "fp64_dedup_grad_err": 2.3592239273284576e-16,
+      "fp64_padded_dummy_slot_grad_err": 2.3245294578089215e-16,
+      "b0_zero_nan_grads": true
+    },
+    "T12_11rxn_smoke_and_matched_k3_n256_convergence": {
+      "valid_11rxn_obs": 176,
+      "active_param_tensors": 238,
+      "init_mse": 0.088497975519126,
+      "post_update_final_mse": 0.00010567167020826981,
+      "loss_reduction_pct": 99.88
+    }
+  }
+}

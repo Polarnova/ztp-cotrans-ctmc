@@ -1,0 +1,221 @@
+\documentclass[tikz,border=8pt]{standalone}
+\input{nature_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+% Pure white canvas
+\fill[white] (-0.15, 0.30) rectangle (19.15, -9.85);
+
+% ==============================================================================
+% PANEL a: Clock-blind static paradigm (top-left)
+% ==============================================================================
+\panellabel{0, 0}{a}{Predictors without NTP concentration miss speed dependence}
+
+\node[anchor=west, font=\sffamily\bfseries\fontsize{8.0}{9.4}\selectfont, text=NatDark] at (0.10, -0.78) {Completed RNA $x$ ($134\text{ nt}$)};
+\fill[NatSky, rounded corners=1.5pt]       (0.10, -1.32) rectangle (1.30, -0.98);
+\fill[NatTealSoft, rounded corners=1.5pt]  (1.35, -1.32) rectangle (2.35, -0.98);
+\fill[NatCoralSoft, rounded corners=1.5pt] (2.40, -1.32) rectangle (3.24, -0.98);
+\fill[NatSoftFill, draw=NatRule, line width=0.5pt, rounded corners=1.5pt] (3.29, -1.32) rectangle (3.82, -0.98);
+
+\node[font=\sffamily\bfseries\fontsize{7.0}{8.2}\selectfont, text=NatNavy]  at (0.70, -1.15) {P1--P2};
+\node[font=\sffamily\bfseries\fontsize{7.0}{8.2}\selectfont, text=NatTeal]  at (1.85, -1.15) {P3};
+\node[font=\sffamily\bfseries\fontsize{7.0}{8.2}\selectfont, text=NatCoral] at (2.82, -1.15) {Term.};
+\node[font=\sffamily\bfseries\fontsize{7.0}{8.2}\selectfont, text=NatSlate] at (3.55, -1.15) {$\mathrm{U}_6$};
+
+\node[anchor=west, font=\sffamily\fontsize{7.4}{9.0}\selectfont, text=NatMuted] at (0.10, -1.68) {Identical $x, z$ at $500$ \& $100\,\mu\mathrm{M}$ NTP};
+\node[anchor=west, font=\sffamily\fontsize{7.4}{9.0}\selectfont, text=NatMuted] at (0.10, -2.02) {No prefix or NTP input};
+
+\draw[natarrowbold, draw=NatDark] (4.05, -1.35) -- (4.84, -1.35);
+
+\filldraw[fill=NatSoftFill, draw=NatSlate, line width=0.8pt]
+  (4.96, -0.72) -- (6.36, -0.94) -- (6.36, -1.76) -- (4.96, -1.98) -- cycle;
+\foreach \yy in {-1.00, -1.35, -1.70} {
+  \fill[NatNavy] (5.26, \yy) circle (1.5pt);
+}
+\foreach \yy in {-1.16, -1.54} {
+  \fill[NatNavy] (5.70, \yy) circle (1.5pt);
+}
+\fill[NatNavy] (6.10, -1.35) circle (1.5pt);
+\foreach \ya in {-1.00, -1.35, -1.70} {
+  \foreach \yb in {-1.16, -1.54} {
+    \draw[NatSlate, line width=0.45pt] (5.26, \ya) -- (5.70, \yb);
+  }
+}
+\draw[NatSlate, line width=0.45pt] (5.70, -1.16) -- (6.10, -1.35);
+\draw[NatSlate, line width=0.45pt] (5.70, -1.54) -- (6.10, -1.35);
+
+\node[font=\sffamily\bfseries\fontsize{7.5}{8.9}\selectfont, text=NatDark] at (5.66, -2.28) {NTP-invariant $\hat{F}(x,z)$};
+
+\draw[natarrowbold, draw=NatDark] (6.52, -1.35) -- (7.30, -1.35);
+
+\draw[draw=NatRule, line width=0.7pt, rounded corners=3pt] (7.40, -0.64) rectangle (10.50, -2.32);
+
+\draw[NatTeal, line width=1.35pt, line cap=round]
+  (7.60, -1.98) -- (7.80, -1.98) -- (7.80, -1.16) arc (180:0:0.20cm) -- (8.20, -1.98) -- (8.38, -1.98);
+\foreach \yh in {-1.30, -1.48, -1.66, -1.84} {
+  \draw[NatTeal, line width=0.75pt] (7.82, \yh) -- (8.18, \yh);
+}
+
+\node[anchor=west, fill=NatCoralSoft, rounded corners=2pt, inner xsep=4pt, inner ysep=2.2pt,
+      font=\sffamily\bfseries\fontsize{7.3}{8.6}\selectfont, text=NatCoral] at (8.50, -1.04) {$\Delta S = 0\text{ pp}$};
+\node[anchor=west, font=\sffamily\fontsize{7.2}{8.6}\selectfont, text=NatMuted] at (8.50, -1.52) {RMSE floor};
+\node[anchor=west, font=\sffamily\bfseries\fontsize{7.5}{8.9}\selectfont, text=NatCoral] at (8.50, -1.86) {$\ge 10.2\text{ pp}$};
+
+\draw[NatRule, line width=0.5pt] (0.0, -2.76) -- (10.50, -2.76);
+
+% ==============================================================================
+% PANEL b: Cotranscriptional race during elongation (bottom-left)
+% ==============================================================================
+\panellabel{0, -3.12}{b}{Kinetic competition between ZMP binding and terminator invasion}
+
+\draw[draw=NatRule, line width=0.7pt, rounded corners=3pt] (0.02, -3.78) rectangle (3.72, -9.25);
+\node[font=\sffamily\bfseries\fontsize{6.7}{8.0}\selectfont, text=NatNavy] at (1.87, -4.12) {1. Aptamer synthesis ($20\text{--}105\text{ nt}$)};
+\node at (1.87, -5.45) {\includegraphics[width=3.05cm]{../figures/assets/pdb_9bzc_3d_apo.png}};
+\node[font=\sffamily\bfseries\fontsize{7.4}{8.8}\selectfont, text=NatDark] at (1.87, -6.68) {Upstream aptamer domain};
+\node[font=\sffamily\fontsize{6.9}{8.3}\selectfont, text=NatMuted] at (1.87, -7.00) {($3'$ terminator not yet synthesized)};
+
+\draw[NatSlate, line width=1.1pt] (0.40, -7.80) -- (3.34, -7.80);
+\draw[NatSlate, line width=1.1pt] (0.40, -7.94) -- (3.34, -7.94);
+\filldraw[fill=NatSoftFill, draw=NatDark, line width=0.8pt] (1.87, -7.87) ellipse (0.64cm and 0.28cm);
+\node[font=\sffamily\bfseries\fontsize{7.2}{8.4}\selectfont, text=NatBlack] at (1.87, -7.87) {RNAP};
+
+\node[draw=NatPurple!55, fill=NatPurpleSoft!55, rounded corners=3.5pt, inner xsep=5pt, inner ysep=2.8pt,
+      font=\sffamily\bfseries\fontsize{7.0}{8.3}\selectfont, text=NatPurple] at (1.87, -8.72) {Time-scaling factor $\gamma_N$};
+
+\draw[natarrowbold, draw=NatCoral] (3.78, -5.70) -- (4.20, -5.70) -- (4.20, -4.96) -- (5.08, -4.96);
+\node[anchor=south, font=\sffamily\bfseries\fontsize{7.2}{8.4}\selectfont, text=NatCoral] at (4.62, -4.90) {$+\mathrm{ZMP}$};
+
+\draw[natarrowbold, draw=NatTeal]  (3.78, -7.05) -- (4.20, -7.05) -- (4.20, -7.92) -- (5.08, -7.92);
+\node[anchor=north, font=\sffamily\bfseries\fontsize{7.2}{8.4}\selectfont, text=NatTeal]  at (4.62, -8.00) {No ZMP};
+
+\draw[draw=NatRule, line width=0.7pt, rounded corners=3pt] (5.14, -3.78) rectangle (10.50, -6.30);
+\node[anchor=west, font=\sffamily\bfseries\fontsize{7.5}{8.9}\selectfont, text=NatNavy] at (5.32, -4.12) {2a. Pseudoknot stabilized (PDB 9BZC)};
+\node at (6.50, -5.26) {\includegraphics[width=2.55cm]{../figures/assets/pdb_9bzc_3d_holo.png}};
+
+\node[draw=NatTeal, fill=NatTealSoft, rounded corners=2.5pt, minimum width=1.82cm, inner ysep=2.8pt,
+      font=\sffamily\bfseries\fontsize{7.4}{8.8}\selectfont, text=NatTeal] at (9.02, -4.82) {Readthrough};
+\node[align=left, anchor=west, font=\sffamily\fontsize{7.0}{8.4}\selectfont, text=NatDark] at (7.72, -5.62)
+  {P3 blocks displacement\\[-1pt]\textbf{\textcolor{NatTeal}{(low ratio $r_B$)}}};
+
+\draw[draw=NatRule, line width=0.7pt, rounded corners=3pt] (5.14, -6.62) rectangle (10.50, -9.25);
+\node[anchor=west, font=\sffamily\bfseries\fontsize{7.5}{8.9}\selectfont, text=NatTeal] at (5.32, -6.96) {2b. Terminator strand invasion};
+
+\draw[NatSilver, densely dashed, line width=1.15pt, line cap=round]
+  (5.55, -8.68) -- (5.75, -8.68) -- (5.75, -7.75) arc (180:0:0.19cm) -- (6.13, -8.40);
+\draw[NatTeal, line width=1.45pt, line cap=round]
+  (6.13, -8.40) -- (6.48, -8.40) -- (6.48, -7.54) arc (180:0:0.23cm) -- (6.94, -8.68) -- (7.24, -8.68);
+\foreach \yh in {-7.70, -7.90, -8.10, -8.30} {
+  \draw[NatTeal, line width=0.8pt] (6.51, \yh) -- (6.91, \yh);
+}
+\node[font=\sffamily\fontsize{6.9}{8.2}\selectfont, text=NatMuted] at (6.45, -8.94) {Terminator hairpin};
+
+\node[draw=NatCoral, fill=NatCoralSoft, rounded corners=2.5pt, minimum width=1.82cm, inner ysep=2.8pt,
+      font=\sffamily\bfseries\fontsize{7.4}{8.8}\selectfont, text=NatCoral] at (9.02, -7.68) {Termination};
+\node[align=left, anchor=west, font=\sffamily\fontsize{7.0}{8.4}\selectfont, text=NatDark] at (7.72, -8.48)
+  {$3'$ strand displaces P3\\[-1pt]\textbf{\textcolor{NatCoral}{(high ratio $r_U$)}}};
+
+\draw[NatRule, line width=0.55pt] (10.82, -0.05) -- (10.82, -9.35);
+
+% ==============================================================================
+% PANEL c: Kinetic-trap barrier & exact clock-blind MSE floor (top-right)
+% ==============================================================================
+\panellabel{11.18, 0}{c}{Activation barrier \& no-NTP MSE floor}
+
+\begin{axis}[
+  natureaxis,
+  at={(11.92cm,-3.85cm)},
+  width=3.85cm,
+  height=3.65cm,
+  xmin=0, xmax=1.06,
+  ymin=-3.65, ymax=3.45,
+  xtick=\empty,
+  ytick=\empty,
+  xlabel={Reaction coordinate},
+  ylabel={Free energy $\Delta G$},
+  ylabel style={yshift=-2pt},
+  legend columns=2,
+  legend style={at={(0.5,1.03)}, anchor=south, column sep=4pt}
+]
+  \addplot[name path=apo, NatSlate, densely dashed, line width=1.15pt, domain=0.07:0.97, samples=100]
+    {-1.15*exp(-((x-0.19)/0.11)^2) - 2.45*exp(-((x-0.82)/0.12)^2) + 0.55*exp(-((x-0.47)/0.12)^2)};
+  \addlegendentry{No ZMP}
+
+  \addplot[name path=holo, NatNavy, solid, line width=1.45pt, domain=0.07:0.97, samples=100]
+    {-1.50*exp(-((x-0.19)/0.11)^2) - 2.45*exp(-((x-0.82)/0.12)^2) + 2.25*exp(-((x-0.47)/0.12)^2)};
+  \addlegendentry{$+\mathrm{ZMP}$}
+
+  \addplot[NatCoralSoft, opacity=0.85, forget plot] fill between[of=apo and holo, soft clip={domain=0.32:0.62}];
+
+  \draw[NatCoral!80, densely dashed, line width=0.5pt] (axis cs:0.47, 0.55) -- (axis cs:0.73, 0.55);
+  \draw[NatCoral!80, densely dashed, line width=0.5pt] (axis cs:0.47, 2.25) -- (axis cs:0.73, 2.25);
+  \draw[natdarrow, draw=NatCoral] (axis cs:0.69, 0.58) -- (axis cs:0.69, 2.22);
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{7.6}{9}\selectfont, text=NatCoral] at (axis cs:0.73, 1.42) {$\Delta G^\ddagger$};
+
+  \node[font=\sffamily\bfseries\fontsize{7.2}{8.4}\selectfont, text=NatNavy]  at (axis cs:0.19, -2.20) {ON};
+  \node[font=\sffamily\bfseries\fontsize{7.2}{8.4}\selectfont, text=NatSlate] at (axis cs:0.82, -3.08) {OFF};
+\end{axis}
+
+\begin{axis}[
+  natureaxis,
+  clip=false,
+  ybar stacked,
+  bar width=0.58cm,
+  at={(15.72cm,-3.85cm)},
+  width=4.55cm,
+  height=3.65cm,
+  xmin=-0.55, xmax=1.95,
+  ymin=0, ymax=165,
+  xtick={0},
+  xticklabels={No NTP input},
+  ytick={0, 50, 100, 150},
+  ylabel={MSE floor ($\mathrm{pp}^2$)}
+]
+  \addplot[fill=NatPurple!85, draw=NatPurple, line width=0.5pt] coordinates {(0, 86.19)};
+  \addplot[fill=NatTeal!85, draw=NatTeal, line width=0.5pt] coordinates {(0, 17.46)};
+
+  \node[align=center, font=\sffamily\bfseries\fontsize{6.9}{8.1}\selectfont, text=NatBlack]
+    at (rel axis cs:0.22, 0.84) {$104\text{ pp}^2$\\($10.2\text{ pp}$)};
+
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{6.8}{8.1}\selectfont, text=NatTeal]
+    at (rel axis cs:0.38, 0.63) {$z \times N$: $17.5$};
+  \node[anchor=west, font=\sffamily\bfseries\fontsize{6.8}{8.1}\selectfont, text=NatPurple]
+    at (rel axis cs:0.38, 0.30) {Mean NTP: $86.2$};
+\end{axis}
+
+% ==============================================================================
+% PANEL d: Empirical 24,576-RNA speed shift ΔS distribution (bottom-right)
+% ==============================================================================
+\panellabel{11.18, -5.05}{d}{NTP-dependent switching change $\Delta S$ across $24{,}576$ variants}
+
+\begin{axis}[
+  natureaxis,
+  at={(12.15cm,-8.95cm)},
+  width=7.95cm,
+  height=3.85cm,
+  xmin=-22, xmax=42,
+  ymin=0, ymax=0.092,
+  xtick={-20, -10, 0, 10, 20, 30, 40},
+  ytick={0, 0.02, 0.04, 0.06, 0.08},
+  yticklabels={0, 0.02, 0.04, 0.06, 0.08},
+  scaled y ticks=false,
+  xlabel={NTP-dependent switching change $\Delta S$ ($100$ vs.\ $500\,\mu\mathrm{M}$ NTP, pp)},
+  ylabel={Density}
+]
+  \addplot[draw=none, fill=NatRule!65] table[x=x, y=dens_neg] {data/fig1_delta_s_hist.tsv} \closedcycle;
+  \addplot[draw=none, fill=NatTealSoft] table[x=x, y=dens_pos] {data/fig1_delta_s_hist.tsv} \closedcycle;
+  \addplot[NatTeal, line width=1.4pt] table[x=x, y=dens] {data/fig1_delta_s_hist.tsv};
+
+  \draw[NatCoral, densely dashed, line width=1.1pt] (axis cs:0, 0) -- (axis cs:0, 0.088);
+  \node[anchor=east, align=right, font=\sffamily\bfseries\fontsize{7.2}{8.6}\selectfont, text=NatCoral]
+    at (axis cs:-2.4, 0.073) {No NTP input\\$0\text{ pp}$};
+  \draw[NatCoral, line width=0.5pt] (axis cs:-2.1, 0.073) -- (axis cs:-0.35, 0.073);
+
+  \draw[NatNavy, densely dotted, line width=1.25pt] (axis cs:11.96, 0) -- (axis cs:11.96, 0.088);
+  \node[anchor=west, align=left, font=\sffamily\bfseries\fontsize{7.2}{8.6}\selectfont, text=NatNavy]
+    at (axis cs:14.4, 0.071) {Mean $+12.0\text{ pp}$\\{\normalfont\fontsize{7.0}{8.2}\selectfont 95\% CI $[10.0, 13.9]$}};
+  \draw[NatNavy, line width=0.5pt] (axis cs:14.1, 0.074) -- (axis cs:12.35, 0.074);
+\end{axis}
+
+\end{tikzpicture}
+\end{document}
